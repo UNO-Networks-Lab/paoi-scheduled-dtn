@@ -12,6 +12,8 @@ order.
     python3 figs/export_figures.py
 
 Requires pdflatex on PATH.  Output is vector PDF, no rasterisation.
+A cross-reference inside a figure (ref, eqref) is replaced by its number
+from paper/main.aux, so compile the manuscript first.
 """
 import os
 import re
@@ -62,9 +64,35 @@ def figure_blocks(text):
         yield (lab.group(1) if lab else "fig:unlabelled"), tikz.group(0)
 
 
+def resolve_refs(tikz, labels, where):
+    """Replace each ref/eqref command by the number recorded in main.aux.
+
+    A standalone figure has no .aux of its own, so an unresolved reference
+    would print as "??" in the exported file.
+    """
+    def sub(m):
+        key = m.group(2)
+        if key not in labels:
+            sys.exit("%s: \\%s{%s} is not in paper/main.aux; compile the "
+                     "manuscript first" % (where, m.group(1), key))
+        num = labels[key]
+        return "(%s)" % num if m.group(1) == "eqref" else num
+    return re.sub(r"\\(eqref|ref)\{([^}]+)\}", sub, tikz)
+
+
+def read_labels():
+    """label -> number, from paper/main.aux (empty if it does not exist)."""
+    aux = os.path.join(PAPER, "main.aux")
+    if not os.path.exists(aux):
+        return {}
+    text = open(aux, encoding="utf8", errors="replace").read()
+    return dict(re.findall(r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}", text))
+
+
 def main():
     if shutil.which("pdflatex") is None:
         sys.exit("pdflatex not found on PATH")
+    labels = read_labels()
 
     # figures_auto.tex holds the \definecolor / \pgfplotsset definitions the
     # generated figures rely on; reuse them so exports match the manuscript.
@@ -97,6 +125,7 @@ def main():
         tikz = re.sub(r"\\resizebox\{\\(?:column|text)width\}\{!\}\{%?\s*",
                       "", tikz)
         name = "Fig-%d" % i
+        tikz = resolve_refs(tikz, labels, name)
         tex = os.path.join(build, name + ".tex")
         with open(tex, "w", encoding="utf8") as fh:
             fh.write("\\documentclass[border=2pt]{standalone}\n")

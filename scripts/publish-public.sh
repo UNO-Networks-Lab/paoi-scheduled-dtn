@@ -18,7 +18,7 @@ PRIVATE_PATHS=(
   CLAUDE.md AGENTS.md RESEARCH_NOTES.md .claude
   paper/cover-letter.md paper/reviews
   paper/REVIEW_RESPONSE.md paper/FUTURE-THESIS-RESTRUCTURE.md
-  slides upload-r1
+  slides upload-r1 upload-r2
   scripts/private-words.txt
 )
 # File names that must never be published, wherever they appear in the tree.
