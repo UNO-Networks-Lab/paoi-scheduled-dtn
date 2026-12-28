@@ -23,6 +23,8 @@ sim/texput.log
 paper/*.aux
 paper/*.log
 paper/*.out
+paper/*.spl
+paper/*.toc
 paper/*.fls
 paper/*.fdb_latexmk
 paper/pg*.jpg

@@ -87,7 +87,7 @@ def main():
     with open(os.path.join(RESULTS, "e11_finite_battery.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
-    print(f"  -> wrote {os.path.join(RESULTS, 'e11_finite_battery.csv')}")
+    print("  -> wrote results/e11_finite_battery.csv")
     print(f"\nE11 {'PASS' if all_ok else 'FAIL'}")
 
 

@@ -1,0 +1,144 @@
+Sensitivity (resolution) of the recorded comparisons; two-sided 5% level, 80% power
+
+-- matched-budget baselines (Tier 1, q=2/3, B=12, K_max=3) --
+set-point vs single-copy CGR, eta=2.0          rule=1.3747 k=1=1.6404  diff -16.19% +- 0.22%  MDD 0.31%  n=10  RESOLVED
+set-point vs single-copy CGR, eta=2.5          rule=1.3226 k=1=1.6422  diff -19.46% +- 0.23%  MDD 0.33%  n=10  RESOLVED
+set-point vs single-copy CGR, eta=3.0          rule=1.3214 k=1=1.6413  diff -19.49% +- 0.25%  MDD 0.35%  n=10  RESOLVED
+set-point vs delivery-max, eta=2.0             rule=1.3747 k=3=1.7854  diff -23.00% +- 0.24%  MDD 0.34%  n=10  RESOLVED
+delivery-max vs set-point, eta=0.5             k=3=6.4675 rule=3.1431  diff +105.77% +- 0.91%  MDD 1.28%  n=10  RESOLVED
+delivery-max vs set-point, eta=1.0             k=3=3.3475 rule=1.7018  diff +96.71% +- 0.41%  MDD 0.58%  n=10  RESOLVED
+
+-- partial-firing rules vs the fixed set-point (same harness) --
+greedy vs set-point, eta=1.0                   greedy=2.1997 rule=1.7018  diff +29.26% +- 0.42%  MDD 0.60%  n=10  RESOLVED
+floor-greedy vs set-point, eta=2.0             floor-=1.3558 rule=1.3747  diff  -1.38% +- 0.26%  MDD 0.36%  n=10  RESOLVED
+floor-greedy vs set-point, eta=2.5             floor-=1.3219 rule=1.3226  diff  -0.05% +- 0.15%  MDD 0.21%  n=10  UNRESOLVED
+greedy vs set-point, eta=3.0                   greedy=1.2855 rule=1.3214  diff  -2.71% +- 0.14%  MDD 0.19%  n=10  RESOLVED
+earliest-K vs set-point, eta=3.0               earlie=1.2887 rule=1.3214  diff  -2.48% +- 0.13%  MDD 0.19%  n=10  RESOLVED
+greedy vs set-point, eta=4.0                   greedy=1.2668 rule=1.2673  diff  -0.05% +- 0.11%  MDD 0.15%  n=10  UNRESOLVED
+
+-- route sets (two-route plan) --
+k=2 vs single copy, q=1.00, locked             k=2=1.3715 k=1=1.3715  diff  -0.00% +- 0.08%  MDD 0.12%  n=10  UNRESOLVED
+k=2 vs single copy, q=1.00, independent        k=2=1.2148 k=1=1.2145  diff  +0.02% +- 0.07%  MDD 0.10%  n=10  UNRESOLVED
+k=2 vs single copy, q=1.00, anti               k=2=1.1324 k=1=1.1323  diff  +0.00% +- 0.03%  MDD 0.05%  n=10  UNRESOLVED
+k=2 vs single copy, q=0.67, locked             k=2=1.4974 k=1=1.8724  diff -20.03% +- 0.13%  MDD 0.18%  n=10  RESOLVED
+k=2 vs single copy, q=0.67, independent        k=2=1.4182 k=1=1.7156  diff -17.33% +- 0.13%  MDD 0.18%  n=10  RESOLVED
+k=2 vs single copy, q=0.67, anti               k=2=1.3776 k=1=1.6333  diff -15.65% +- 0.15%  MDD 0.20%  n=10  RESOLVED
+
+-- CGR-family instance (single-hop diamond, K_max=4, B=12) --
+degree rule vs E-CGR-style rule, eta=1.0       rule=1.6100 ecgr=1.6100  diff  +0.00% +- 0.37%  MDD 0.52%  n=10  UNRESOLVED
+degree rule vs E-CGR-style rule, eta=2.0       rule=1.2990 ecgr=1.5487  diff -16.13% +- 0.17%  MDD 0.24%  n=10  RESOLVED
+degree rule vs E-CGR-style rule, eta=3.0       rule=1.2441 ecgr=1.5463  diff -19.54% +- 0.20%  MDD 0.29%  n=10  RESOLVED
+phase-aware placement vs degree rule, eta=1.0  place=1.4500 rule=1.6100  diff  -9.94% +- 0.33%  MDD 0.46%  n=10  RESOLVED
+phase-aware placement vs degree rule, eta=2.0  place=1.2725 rule=1.2990  diff  -2.04% +- 0.15%  MDD 0.21%  n=10  RESOLVED
+phase-aware placement vs degree rule, eta=2.5  place=1.2245 rule=1.2482  diff  -1.90% +- 0.10%  MDD 0.14%  n=10  RESOLVED
+phase-aware placement vs degree rule, eta=3.0  place=1.2401 rule=1.2441  diff  -0.32% +- 0.15%  MDD 0.22%  n=10  RESOLVED
+phase-aware placement vs degree rule, eta=4.0  place=1.2397 rule=1.2402  diff  -0.04% +- 0.13%  MDD 0.18%  n=10  UNRESOLVED
+RUCoP-style set + cap vs degree rule, eta=1.0  rucop=1.5303 rule=1.6100  diff  -4.95% +- 0.31%  MDD 0.44%  n=10  RESOLVED
+RUCoP-style set + cap vs degree rule, eta=2.0  rucop=1.3363 rule=1.2990  diff  +2.87% +- 0.16%  MDD 0.23%  n=10  RESOLVED
+RUCoP-style set + cap vs degree rule, eta=2.5  rucop=1.2895 rule=1.2482  diff  +3.31% +- 0.09%  MDD 0.13%  n=10  RESOLVED
+RUCoP-style set + cap vs degree rule, eta=3.0  rucop=1.2684 rule=1.2441  diff  +1.95% +- 0.15%  MDD 0.22%  n=10  RESOLVED
+RUCoP-style rule vs E-CGR-style rule, eta=0.5  rucop=8.2309 ecgr=2.9952  diff +174.80% +- 1.21%  MDD 1.71%  n=10  RESOLVED
+
+-- bursty route faults (E19): single copy vs the best degree --
+k=1 vs k=2, eta=2.0, rho=0.0                   k=1=1.6425 k=2=1.3740  diff +19.54% +- 0.24%  MDD 0.34%  n=10  RESOLVED
+k=1 vs k=3, eta=3.0, rho=0.0                   k=1=1.6404 k=3=1.3201  diff +24.27% +- 0.29%  MDD 0.41%  n=10  RESOLVED
+k=1 vs k=3, eta=6.0, rho=0.0                   k=1=1.6421 k=3=1.2659  diff +29.71% +- 0.34%  MDD 0.48%  n=10  RESOLVED
+k=1 vs k=2, eta=2.0, rho=0.5                   k=1=1.6409 k=2=1.3732  diff +19.49% +- 0.31%  MDD 0.44%  n=10  RESOLVED
+k=1 vs k=3, eta=3.0, rho=0.5                   k=1=1.6377 k=3=1.3200  diff +24.07% +- 0.39%  MDD 0.55%  n=10  RESOLVED
+k=1 vs k=3, eta=6.0, rho=0.5                   k=1=1.6407 k=3=1.2666  diff +29.54% +- 0.38%  MDD 0.54%  n=10  RESOLVED
+k=1 vs k=2, eta=2.0, rho=0.9                   k=1=1.6334 k=2=1.3738  diff +18.90% +- 0.68%  MDD 0.95%  n=10  RESOLVED
+k=1 vs k=2, eta=3.0, rho=0.9                   k=1=1.6411 k=2=1.3165  diff +24.66% +- 0.53%  MDD 0.74%  n=10  RESOLVED
+k=1 vs k=3, eta=6.0, rho=0.9                   k=1=1.6445 k=3=1.2636  diff +30.15% +- 0.73%  MDD 1.02%  n=10  RESOLVED
+k=1 vs k=2, eta=2.0, rho=0.98                  k=1=1.6346 k=2=1.3763  diff +18.77% +- 1.32%  MDD 1.87%  n=10  RESOLVED
+k=1 vs k=2, eta=3.0, rho=0.98                  k=1=1.6397 k=2=1.3198  diff +24.24% +- 1.37%  MDD 1.93%  n=10  RESOLVED
+k=1 vs k=3, eta=6.0, rho=0.98                  k=1=1.6217 k=3=1.2656  diff +28.13% +- 1.17%  MDD 1.64%  n=10  RESOLVED
+
+-- bursty route faults (E19), eta=3: k=2 vs k=3 --
+k=2 vs k=3, rho=0.0                            k=2=1.3212 k=3=1.3201  diff  +0.08% +- 0.15%  MDD 0.21%  n=10  UNRESOLVED
+k=2 vs k=3, rho=0.5                            k=2=1.3211 k=3=1.3200  diff  +0.08% +- 0.20%  MDD 0.28%  n=10  UNRESOLVED
+k=2 vs k=3, rho=0.9                            k=2=1.3165 k=3=1.3212  diff  -0.36% +- 0.39%  MDD 0.54%  n=10  UNRESOLVED
+k=2 vs k=3, rho=0.98                           k=2=1.3198 k=3=1.3213  diff  -0.11% +- 0.60%  MDD 0.85%  n=10  UNRESOLVED
+
+-- bursty harvest, eta=3: best fixed degree vs the rule's k=3 (paired per seed; E21 seeds, E15's process) --
+best fixed degree vs k=3, dwell 1              best fixed degree is k=3 (no difference)
+best fixed degree vs k=3, dwell 2              best fixed degree is k=3 (no difference)
+best fixed degree vs k=3, dwell 5              best fixed degree is k=3 (no difference)
+best fixed degree vs k=3, dwell 10             best fixed degree is k=3 (no difference)
+best fixed degree vs k=3, dwell 20             paired diff  -0.99% +- 0.18%  MDD 0.25%  n=12  RESOLVED
+  k=3 vs best fixed degree (E15 basis), dwell 20 paired diff  +1.00% +- 0.18%  MDD 0.25%  n=12  RESOLVED
+best fixed degree vs k=3, dwell 50             paired diff  -5.03% +- 0.26%  MDD 0.36%  n=12  RESOLVED
+  k=3 vs best fixed degree (E15 basis), dwell 50 paired diff  +5.30% +- 0.27%  MDD 0.38%  n=12  RESOLVED
+best fixed degree vs k=3, dwell 100            paired diff  -6.80% +- 0.26%  MDD 0.36%  n=12  RESOLVED
+  k=3 vs best fixed degree (E15 basis), dwell 100 paired diff  +7.30% +- 0.28%  MDD 0.39%  n=12  RESOLVED
+
+-- policy sweep (Fig. 11): optimum vs runner-up degree (paired per seed, recorded margin and half-width) --
+runner-up k=2 vs optimum k=1, eta=0.5          paired diff +76.42% +- 0.60%  MDD 0.83%  n=8  RESOLVED
+runner-up k=2 vs optimum k=1, eta=1.0          paired diff +58.47% +- 0.30%  MDD 0.42%  n=8  RESOLVED
+runner-up k=2 vs optimum k=1, eta=1.5          paired diff +12.06% +- 0.25%  MDD 0.35%  n=8  RESOLVED
+runner-up k=1 vs optimum k=2, eta=2.0          paired diff +12.28% +- 0.12%  MDD 0.16%  n=8  RESOLVED
+runner-up k=3 vs optimum k=2, eta=2.5          paired diff  +9.62% +- 0.16%  MDD 0.22%  n=8  RESOLVED
+runner-up k=2 vs optimum k=3, eta=3.0          paired diff  +6.04% +- 0.07%  MDD 0.10%  n=8  RESOLVED
+runner-up k=2 vs optimum k=3, eta=3.5          paired diff  +6.76% +- 0.04%  MDD 0.06%  n=8  RESOLVED
+runner-up k=3 vs optimum k=4, eta=4.0          paired diff  +3.33% +- 0.09%  MDD 0.12%  n=8  RESOLVED
+runner-up k=3 vs optimum k=4, eta=5.0          paired diff  +4.09% +- 0.07%  MDD 0.09%  n=8  RESOLVED
+runner-up k=3 vs optimum k=4, eta=6.0          paired diff  +4.10% +- 0.05%  MDD 0.07%  n=8  RESOLVED
+runner-up k=3 vs optimum k=4, eta=8.0          paired diff  +4.08% +- 0.06%  MDD 0.09%  n=8  RESOLVED
+
+-- estimator-driven rule vs the rule with eta known (E21, stationary harvest; paired per seed, recorded) --
+estimator vs known eta, eta=1.0                paired diff  -0.00% +- 0.00%  MDD 0.00%  n=12  UNRESOLVED
+estimator vs known eta, eta=1.5                paired diff  -1.39% +- 0.04%  MDD 0.05%  n=12  RESOLVED
+estimator vs known eta, eta=1.72               paired diff  -5.71% +- 0.04%  MDD 0.05%  n=12  RESOLVED
+estimator vs known eta, eta=2.0                paired diff  +0.48% +- 0.03%  MDD 0.05%  n=12  RESOLVED
+estimator vs known eta, eta=2.5                paired diff  -0.81% +- 0.02%  MDD 0.03%  n=12  RESOLVED
+estimator vs known eta, eta=2.78               paired diff  -3.17% +- 0.03%  MDD 0.04%  n=12  RESOLVED
+estimator vs known eta, eta=3.0                paired diff  +0.65% +- 0.02%  MDD 0.03%  n=12  RESOLVED
+estimator vs known eta, eta=3.5                paired diff  -0.51% +- 0.02%  MDD 0.02%  n=12  RESOLVED
+estimator vs known eta, eta=3.82               paired diff  -1.94% +- 0.02%  MDD 0.03%  n=12  RESOLVED
+estimator vs known eta, eta=4.0                paired diff  +0.42% +- 0.02%  MDD 0.03%  n=12  RESOLVED
+estimator vs known eta, eta=5.0                paired diff  +0.14% +- 0.02%  MDD 0.03%  n=12  RESOLVED
+estimator vs known eta, eta=6.0                paired diff  -0.09% +- 0.03%  MDD 0.04%  n=12  RESOLVED
+
+-- Tier-2 atomic all-or-nothing experiment (paired per seed) --
+k=2 vs k=1, eta=0.6                            paired diff +95.01% +- 0.09%  MDD 0.12%  n=5  RESOLVED
+k=3 vs k=1, eta=0.6                            paired diff +189.86% +- 0.20%  MDD 0.27%  n=5  RESOLVED
+k=2 vs k=1, eta=1.0                            paired diff +80.44% +- 0.23%  MDD 0.30%  n=5  RESOLVED
+k=3 vs k=1, eta=1.0                            paired diff +166.53% +- 0.43%  MDD 0.58%  n=5  RESOLVED
+k=2 vs k=1, eta=1.5                            paired diff +22.79% +- 0.17%  MDD 0.23%  n=5  RESOLVED
+k=3 vs k=1, eta=1.5                            paired diff +80.41% +- 0.23%  MDD 0.31%  n=5  RESOLVED
+k=2 vs k=1, eta=2.0                            paired diff  +0.00% +- 0.00%  MDD 0.00%  n=5  UNRESOLVED
+k=3 vs k=1, eta=2.0                            paired diff +37.59% +- 0.14%  MDD 0.19%  n=5  RESOLVED
+k=2 vs k=1, eta=3.0                            paired diff  +0.00% +- 0.00%  MDD 0.00%  n=5  UNRESOLVED
+k=3 vs k=1, eta=3.0                            paired diff  +0.00% +- 0.00%  MDD 0.00%  n=5  UNRESOLVED
+k=2 vs k=1, eta=6.0                            paired diff  +0.00% +- 0.00%  MDD 0.00%  n=5  UNRESOLVED
+k=3 vs k=1, eta=6.0                            paired diff  +0.00% +- 0.00%  MDD 0.00%  n=5  UNRESOLVED
+
+-- two-relay controlled comparison, same router (paired per seed) --
+k=2 vs k=1, battery 5, eta_g=0.60              paired diff -84.33% +- 1.26%  MDD 1.75%  n=10  RESOLVED
+k=2 vs k=1, battery 5, eta_g=0.99              paired diff -84.55% +- 1.25%  MDD 1.74%  n=10  RESOLVED
+k=2 vs k=1, battery 5, eta_g=1.50              paired diff -84.56% +- 1.99%  MDD 2.76%  n=10  RESOLVED
+k=2 vs k=1, battery 5, eta_g=2.01              paired diff -84.52% +- 1.27%  MDD 1.76%  n=10  RESOLVED
+k=2 vs k=1, battery 5, eta_g=3.00              paired diff -84.58% +- 3.83%  MDD 5.33%  n=10  RESOLVED
+k=2 vs k=1, battery 5, eta_g=6.00              paired diff -82.97% +- 7.94%  MDD 11.04%  n=10  RESOLVED
+k=2 vs k=1, battery 32, eta_g=0.60             paired diff -82.98% +- 1.15%  MDD 1.61%  n=10  RESOLVED
+k=2 vs k=1, battery 32, eta_g=0.99             paired diff -17.87% +- 34.72%  MDD 48.27%  n=10  UNRESOLVED
+k=2 vs k=1, battery 32, eta_g=1.50             paired diff +68.23% +- 8.89%  MDD 12.37%  n=10  RESOLVED
+k=2 vs k=1, battery 32, eta_g=2.01             paired diff +65.66% +- 9.55%  MDD 13.28%  n=10  RESOLVED
+k=2 vs k=1, battery 32, eta_g=3.00             paired diff +21.02% +- 20.24%  MDD 28.14%  n=10  RESOLVED
+k=2 vs k=1, battery 32, eta_g=6.00             paired diff  +7.20% +- 14.96%  MDD 20.79%  n=10  UNRESOLVED
+
+-- unified Tier-2 experiment (E16; paired per seed) --
+k=2 vs k=1, eta=1.0                            paired diff +70.40% +- 1.70%  MDD 2.37%  n=10  RESOLVED
+k=3 vs k=1, eta=1.0                            paired diff +144.14% +- 2.51%  MDD 3.49%  n=10  RESOLVED
+k=3 vs k=2, eta=2.0                            paired diff +33.00% +- 2.40%  MDD 3.33%  n=10  RESOLVED
+k=2 vs k=1, eta=2.0                            paired diff  -0.81% +- 1.76%  MDD 2.45%  n=10  UNRESOLVED
+k=2 vs k=1, eta=3.0                            paired diff  -0.81% +- 1.76%  MDD 2.45%  n=10  UNRESOLVED
+k=3 vs k=2, eta=3.0                            paired diff  -0.27% +- 1.28%  MDD 1.78%  n=10  UNRESOLVED
+k=2 vs k=1, eta=6.0                            paired diff  -0.81% +- 1.76%  MDD 2.45%  n=10  UNRESOLVED
+k=3 vs k=2, eta=6.0                            paired diff  -0.27% +- 1.28%  MDD 1.78%  n=10  UNRESOLVED
+
+-- heterogeneous chain, relay battery (paired per seed) --
+battery 4 vs energy-unconstrained              paired diff +1014.08% +- 22.73%  MDD 31.60%  n=10  RESOLVED
+battery 8 vs energy-unconstrained              paired diff +716.08% +- 28.23%  MDD 39.25%  n=10  RESOLVED
+battery 16 vs energy-unconstrained             paired diff +56.34% +- 13.44%  MDD 18.69%  n=10  RESOLVED
+battery 32 vs energy-unconstrained             paired diff  +8.06% +- 6.02%  MDD 8.37%  n=10  RESOLVED
+battery 64 vs energy-unconstrained             paired diff  +0.64% +- 0.95%  MDD 1.32%  n=10  UNRESOLVED

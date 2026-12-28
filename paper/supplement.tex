@@ -1,0 +1,1013 @@
+% Supplementary Material for the manuscript in main.tex.
+% Build: pdflatex main (so that main.aux exists), then pdflatex supplement twice.
+% main.tex cites the notes and tables of this file by number through the \SM...
+% macros defined in its preamble; if notes or tables are added or reordered here,
+% update them and run scripts/check_supplement_pointers.py.
+% Layout: the article's own (two columns, Times, the template's heading,
+% caption and running-head styles), without the journal banner.
+\documentclass[twocolumn,3p,times]{elsarticle}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{flushend}
+\usepackage{xr}
+\externaldocument{main}
+% --- styling shared with main.tex ---
+\usepackage{caption}
+\captionsetup[table]{labelfont={footnotesize,bf},name={Supplementary Table},labelsep=newline,singlelinecheck=false,font={footnotesize}}
+\usepackage{titlesec}
+% Sections are ``Supplementary Notes'' and tables ``Supplementary Tables'',
+% numbered 1, 2, ... (no letter prefix: S1--S3 are the article's scenarios).
+\titleformat{\section}[block]{\small\bfseries\raggedright}{Supplementary Note~\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus .8ex minus .3ex}{1.0ex plus .2ex}
+\titleformat{\paragraph}[runin]{\small\itshape}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.0ex plus .4ex minus .2ex}{0.5em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyheadoffset[RO,EL]{0pt}
+\fancyhead[RO,LE]{\footnotesize \thepage}
+\fancyhead[ER]{\em \footnotesize H. Wang, et al.}
+\fancyhead[LO]{\em \footnotesize Supplementary Material: Peak Age of Information in Scheduled DTNs}
+\fancypagestyle{smfirst}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\footnotesize \thepage}}
+\usepackage{geometry}
+\geometry{left=1.25cm,right=1.15cm,top=1.9cm,bottom=1.9cm,foot=1.05cm}
+\setlength\columnsep{0.6cm}
+\renewcommand{\ttdefault}{txtt}
+
+\theoremstyle{plain}
+\newtheorem*{corollary}{Corollary}
+
+\newcommand{\AoI}{\Delta}
+\newcommand{\PAoI}{\mathrm{PAoI}}
+\newcommand{\OPAoI}{\mathrm{OPAoI}}
+\newcommand{\PAoIper}{\mathrm{PAoI}^{\mathrm{per}}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Rmin}{R_{\min}}
+\newcommand{\Ymin}{Y_{\min}}
+\newcommand{\dutyeff}{\delta_{\mathrm{eff}}}
+\newcommand{\peff}{p_e}
+\newcommand{\kstar}{k^{\ast}}
+\newcommand{\GEN}{\tau_{\mathrm{g}}}
+
+\begin{document}\small
+\twocolumn[{%
+\vspace*{-2pt}
+\noindent{\footnotesize\bfseries SUPPLEMENTARY MATERIAL}\par\vspace{7pt}
+\noindent{\LARGE\raggedright Peak Age of Information in Scheduled Delay-Tolerant Networks:
+Energy-Aware Bundle Replication under Route Uncertainty\par}\vspace{9pt}
+\noindent{\normalsize Haoyu Wang$^{a}$, Bo Sheng$^{a}$, Xiaoqian Zhang$^{b}$\par}\vspace{5pt}
+\noindent{\footnotesize\itshape $^{a}$Department of Computer Science, University of Massachusetts Boston, Boston, MA 02125, USA\par
+\noindent $^{b}$Department of Computer Science, University of Nebraska at Omaha, Omaha, NE 68182, USA\par}
+\vspace{8pt}\hrule height 0.4pt\vspace{7pt}
+\noindent{\small This document accompanies the article of the same title
+and is read with it: each note starts from the article's statement and
+adds the derivations, proofs, or experimental details that the article
+omits. Notes~1--7 complete its analysis
+(Sections~\ref{sec:r1}--\ref{sec:policy}) and Notes~8--18 its
+experiments (Section~\ref{sec:sim}). The article cites this document as
+Supplementary Notes 1--18 and Supplementary Tables 1--4; here they are
+called ``Note~$n$'' and ``Supplementary Table~$n$''. Every other number is the article's: sections, equations,
+figures, tables, theorems, propositions, lemmas, remarks, and the
+references in square brackets (the five cited here are identified at
+the end). The notation is that of the article
+(its Table~\ref{tab:notation}), and S1--S3 are its reference scenarios
+(Section~\ref{sec:model}). Experiment identifiers (E1--E21) and script
+names are those of the public artifact.\par}
+\vspace{7pt}\hrule height 0.4pt\vspace{14pt}
+}]
+\thispagestyle{smfirst}
+
+\section{Fixed-plan phase mixing: the two limits}\label{sm:mixing}
+Remark~\ref{rem:fixedmix} of the article states in brief the two limits in which a fixed contact plan yields uniform arrival phases. The full statement follows.
+
+(a)~\emph{Horizon limit (Weyl).} Under paced generation at spacing
+$\GEN$ with $\GEN/P_1$ irrational, the \emph{first-segment} phase
+sequence $n\,\GEN\bmod P_1$ equidistributes as the number of updates
+grows. This is rigorous, and it justifies the uniform-arrival marginal
+on the entry segment of a fixed plan. The error is quantifiable: for a
+phase statistic $f$ of bounded total variation $\mathrm{TV}(f)$,
+Koksma's inequality gives
+$|N^{-1}\sum_{n\le N}f(\Phi_n)-\int f|\le \mathrm{TV}(f)\,D_N^{*}$, where
+the star discrepancy $D_N^{*}$ of $\{n\,\GEN/P_1\}$ is
+$O(N^{-1}\log N)$ when $\GEN/P_1$ has bounded partial
+quotients~\cite{kuipers1974}. For the residual, $\mathrm{TV}(f)=2G$ (a
+jump of $G$ and a ramp of $G$), so the finite-horizon bias of $\E[R]$
+on the entry segment is $O(G\log N/N)$. Mechanism (a) stops there. A
+\emph{downstream} phase is not linear in $n$: it is the generation
+epoch pushed through the composed store-carry-forward map, whose
+increments depend on the upstream schedules, and equidistribution of
+the generation phases does not by itself make the downstream residuals
+independent. We do not prove measure preservation for the composed
+contact map.
+
+(b)~\emph{Convolution limit (spread-out delays).} If the upstream sum
+$\Sigma=\sum_{j<s}D_j$ consists of $\ell$ independent increments whose
+characteristic functions are bounded away from one in modulus at the
+frequencies $2\pi n/P_s$, $n\ne0$ (as for increments with a spread-out,
+non-lattice component), then $|\E\,e^{2\pi i n\Sigma/P_s}|\to0$ as
+$\ell\to\infty$ for all $n\ne0$, so the wrapped phase of a single update tends to uniform with
+hop depth. This gives the uniform \emph{marginal} at segment $s$. The
+independence of the increments is an assumption that jittered or
+renewal segments supply and purely deterministic ones do not, and
+mutual independence across segments is again measured.
+
+The accuracy of the resulting fixed-plan approximation is measured;
+Remark~\ref{rem:fixedmix} gives the failure modes, and it and
+Section~\ref{sec:sim} the figures. The
+KS distance quoted there is over $2\times10^{5}$ phases per seed, for
+which an i.i.d.\ uniform sample has a $5\%$ critical value of $0.003$,
+and the near-commensurate Iridium pairs of Note~\ref{sm:ephem} are those
+for which mechanism~(a) fails.
+
+\section{Threshold: proofs}\label{sm:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:r3}]
+Write $\mathcal{A}=g+\Gamma$ with the starvation term
+$\Gamma(k;\eta)=P\max(0,k/\eta-1)$. Both $g$ (by diminishing
+increments) and $\Gamma$ are convex in $k$, so $\Delta_k\mathcal{A}$ is
+non-decreasing in $k$ and the smallest minimizer of $\mathcal{A}$ on
+$\{1,\dots,K_{\max}\}$ is its first up-crossing. The forward difference $\Delta_k g<0$ is
+independent of $\eta$, while
+$\Delta_k \Gamma(k;\eta)=\tfrac{P}{\eta}\min\bigl(1,(k{+}1-\eta)_+\bigr)\ge0$
+(equal to $P/\eta$ for $k\ge\eta$, to $0$ for $k{+}1\le\eta$, linear
+between) is non-increasing in $\eta$ for each fixed $k$. Hence
+$\Delta_k\mathcal{A}$ is non-increasing in $\eta$, so the first
+up-crossing $\kstar(\eta)=\min\bigl(\{k:\Delta_k\mathcal{A}\ge0\}
+\cup\{K_{\max}\}\bigr)$ is
+non-decreasing in $\eta$. For $\eta\ge K_{\max}$, $\Delta_k\Gamma=0$ over the
+feasible range, so $\mathcal{A}=g$ is strictly decreasing and the
+minimizer is pinned at $K_{\max}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:uncertain}(iv)]
+Write $c=1-q$, let $N_k\sim\mathrm{Bin}(k,q)$ be the number of
+surviving copies, and let $H_k=s_k h_k(q)=\E[g_{N_k};N_k\ge1]$, the
+binomial expansion of \eqref{eq:hq}. Conditioning on the outcome of one
+added copy gives $H_{k+1}=cH_k+q\,\E[g_{N_k+1}]$, and
+$s_{k+1}-cs_k=q$, so
+\[
+h_k(q)-h_{k+1}(q)=\frac{q\bigl(H_k-s_k\E[g_{N_k+1}]\bigr)}{s_k s_{k+1}}
+<\frac{qH_k}{s_k s_{k+1}} .
+\]
+Since $g_n\le P/(n+1)$ and
+$\E[1/(N_k+1)]=s_{k+1}/\bigl((k+1)q\bigr)$,
+\[
+qH_k\le P\Bigl(\frac{s_{k+1}}{k+1}-qc^{k}\Bigr).
+\]
+Finally $s_k/k=(q/k)\sum_{j<k}c^{j}$ is the mean of the first $k$ terms
+of a non-increasing sequence and is therefore non-increasing in $k$, so
+for $\eta\le k$
+\[
+\frac{P}{\eta}\bigl(s_k-kqc^{k}\bigr)\ge
+P\Bigl(\frac{s_k}{k}-qc^{k}\Bigr)\ge
+P\Bigl(\frac{s_{k+1}}{k+1}-qc^{k}\Bigr)\ge qH_k .
+\]
+Dividing by $s_k s_{k+1}$ and using \eqref{eq:dphi} gives
+\eqref{eq:gainboundq}.
+\end{proof}
+
+\paragraph{Numerical cross-check of Proposition~\ref{prop:uncertain}(iv).}
+The script \texttt{check\_gainboundq.py} checks the proof
+numerically. On a grid
+$\delta\in[0.02,0.9]\times q\in[0.05,1]\times\eta\in[0.1,8]$ of $840$
+points with $k\le12$ the optimizer is never outside the candidate set
+and the smallest margin in \eqref{eq:gainboundq} is $0.067P$, and each
+displayed step of the proof holds at $2\times10^{5}$ random parameter
+points (smallest margin $0.008P$; the margin is positive but not bounded
+away from zero).
+
+\section{The battery chain: ergodicity, single copy, finite batteries, coupling with age}\label{sm:battery}
+
+\paragraph{Ergodicity of the battery chain.}
+The irreducibility that Section~\ref{sec:r3hard} states for Poisson
+harvest needs $B\ge k$. No simple positivity condition
+substitutes for the support assumption: $\Pr(A{\ge}1)>0$ alone fails
+($A\in\{0,2\}$ with $k{=}2$ traps a parity class), and even
+$\Pr(A{=}0)>0$ with $\Pr(A{=}1)>0$ fails (Bernoulli $A\in\{0,1\}$ with
+$k{=}2$ never accumulates past $b{=}k$, leaving the states above $k$
+unreachable). In general we assume the harvest support induces an
+irreducible, aperiodic transition graph on the reachable battery
+states. Otherwise, including lattice or deterministic harvest (e.g.\
+$A\equiv\eta\in\mathbb{N}$ cycles deterministically), the recurrent
+class reachable from $b_0$, on which the article reads $\pi$ and
+$\peff$, exists by finiteness.
+
+\paragraph{Single copy.}
+For one copy per update the stationary law has a closed form.
+
+\begin{corollary}[$k=1$ closed form]
+Let the per-period harvest increments $A_n$ be i.i.d., nonnegative
+and integer-valued, with $\E[A_n]=\eta$ and $\Prob(A_n{=}0)>0$, so the chain
+$b_{n+1}=(b_n-1)_+ + A_n$, the
+embedded queue-length chain of a discrete-time deterministic-unit-service
+queue, is ergodic on the recurrent class reachable from $b_0$ for
+$\eta<1$ (all of $\mathbb{N}_0$ under unbounded support, e.g.\
+Poisson; trivially for finite $B$); the stated marginals below follow
+from flow balance and are class-independent. For $B\to\infty$ and
+$\eta<1$, $\Prob_\pi(b=0)=1-\eta$, so $\peff(1)=\eta$, with the
+Pollaczek--Khinchine level law. Finite $B$ gives $L\ge0$ and
+$\peff(1)\le\eta$, with \emph{strict} loss exactly when overflow has
+positive stationary probability, as under Poisson harvest for any
+finite $B$, but not universally: for Bernoulli harvest
+$A_n\in\{0,1\}$ and $B\ge1$ the battery can never overflow, so $L=0$
+and $\peff(1)=\eta$ exactly despite the finite cap.
+\end{corollary}
+
+\paragraph{Consequence for the optimal degree.}
+Two details complete the statement of Section~\ref{sec:r3hard}. The
+finite-battery effect is a downward shift and not a hard ceiling at
+$\lfloor\eta\rfloor$ because the overflow loss $L(B,k)$ depends on $k$:
+the pointwise bound $\peff(k)\le\min(1,\eta/k)$ does not order
+$\mathcal{A}(k)$ across $k$, and $\peff(k)\to\min(1,\eta/k)$ as
+$B\to\infty$. On the grid tested, the exact chain optimum never exceeded
+$\lceil\eta\rceil$ (\texttt{check\_finiteB\_chain.py}).
+
+\paragraph{The firing-gap law.}
+Whenever $\peff<1$ the gaps $J$ between firings are not geometric, at
+any battery size, and their variance moves in either direction. Against
+a geometric gap of the same mean, the exact chain for Poisson harvest
+(\texttt{check\_gap\_law.py}; $B{=}64$) gives a variance ratio of
+$1.54$ at $k{=}1$, $\eta{=}0.5$ (the same at $B{=}12$), $1.31$ at
+$k{=}2$, $\eta{=}1.75$, and $1.45$ and $1.13$ at $k{=}\eta{=}2$ and
+$4$, where skips cluster; but $0.88$, $0.51$, and $0.39$ at
+$(k,\eta)=(2,1)$, $(3,1)$, and $(6,3)$, where the battery must
+accumulate $k$ units between firings and the gaps are more regular than
+geometric.
+
+\paragraph{Coupling battery and age.}
+The steady-state averaging of Section~\ref{sec:r3hard} claims no
+timescale-separation limit. The discrete state of the stochastic hybrid system is the pair
+$(\phi,b)$, with $\phi$ the contact ON/OFF phase and $b$ the
+battery level; the age grows at unit rate, $\dot\AoI=1$, with delivery resets enabled only
+when $b\ge k$, i.e.\ $I^{\mathrm{eff}}(t)=I(t)\,\ind\{b(t)\ge k\}$.
+Averaging the gate over the stationary $\pi$ yields the thinned
+alternating-renewal schedule of \eqref{eq:thin}: usable windows recur
+after $V'=(J{-}1)P+G$ with $\Pr(J{=}j)$ the stationary firing-gap law.
+Under i.i.d.\ firing $J$ is geometric and every Result-1 form extends
+exactly through the renewal law with $V\to V'$; with battery-driven
+firing the geometric-$J$ forms are the mean-field approximations named
+in the article. For the thinned residual \eqref{eq:thin} at
+$\delta{=}0.1$ the error against the exact chain is $-16\%$ at
+$k{=}1$, $\eta{=}0.5$; $+4.5\%$, $+26\%$, and $+28\%$ at
+$(k,\eta)=(2,1)$, $(3,1)$, and $(6,3)$; and $-3.8\%$ and $-0.4\%$ at
+the ceiling-branch candidates $k{=}2$, $\eta{=}1.75$ and $k{=}4$,
+$\eta{=}3.85$. The firing-gap variance, and with it the peak-age tail,
+requires the correlated chain with one mode per battery level; the
+means do not, because work conservation fixes the firing fraction.
+
+\section{The policy: its components, the finite-battery boundary, a worked example}\label{sm:policy}
+
+\paragraph{Reading of the components.}
+The precise reading of our components is: \eqref{eq:policy} is the
+$O(1)$ degree set-point that is exact for a statistically
+\emph{exchangeable} route pool (i.i.d.\ successes, ensemble phases,
+where \eqref{eq:jointopt} reduces to \eqref{eq:objq}); the
+\eqref{eq:rminsucc}-based set choice at fixed $|\mathcal{S}|$ is a
+placement \emph{refinement}; and fully joint heterogeneous
+degree-and-placement optimization is an extension. Disjointness and pairwise-correlation proxies are the cheap surrogates
+for the combinatorial evaluation of \eqref{eq:rminsucc}. The trade-off
+between the two diversities is this: an anti-phased pair sharing a failure domain
+(correlated $F_i$, small $s_{\mathcal{S}}$) can lose to a slightly less
+anti-phased pair with independent failures: timing diversity optimizes
+$\E[R^{\mathrm{succ}}_{\min}]$, failure diversity optimizes
+$s_{\mathcal{S}}$, and \eqref{eq:rminsucc} prices both.
+On the real constellation the timing axis alone already spans more
+than the degree step (residual-min ratio $0.41$ to $0.95$;
+Note~\ref{sm:ephem}).
+
+For heterogeneous routes (distinct periods,
+route-dependent energy, route-specific launch epochs) the cadence term
+$P/(\peff s_{\mathcal{S}})$ is replaced by the set's actual mean
+inter-successful-update interval.
+
+\paragraph{Where the finite-battery boundary is large.}
+Section~\ref{sec:policy} gives $B^{\dagger}(\eta)$, the smallest battery
+from which the rule's choice is the exact optimum, for one
+configuration. Below $B^{\dagger}$ the optimum sits lower: at
+$\eta{=}4$, $k^{\ast}{=}3$ for $5\le B\le14$ and $k^{\ast}{=}2$ at
+$B{=}4$. $B^{\dagger}$ is large wherever the large-battery margin
+between the two candidates is small: at integer $\eta$, where the
+degree-$\eta$ chain has zero drift and its starved fraction decays only
+inversely with $B$ (${\approx}0.5/B$ at $\eta{=}4$), and just below an
+integer, where the rule takes the ceiling by a thin margin
+($B^{\dagger}=11,20,35,61$ at $\eta=2.9,3.9,4.9,5.9$). The
+two-candidate set with a corrected $\peff$ is no remedy, since at
+integer $\eta$ that set is the single degree $\eta$; hence the
+minimization over all $k\le K_{\max}$. $B^{\dagger}$
+depends on $\delta$, $K_{\max}$, $q$, and the gain profile, and the
+bursty-fault experiment (Note~\ref{sm:e19}) shows a configuration
+in which it is larger.
+
+\paragraph{Worked example (Iridium-class numbers).}
+Take our LEO scenario S1: $P=5736$\,s, $W=430$\,s
+($\delta=0.075$), $T_s=10$\,s, and a solar harvest that accumulates one
+copy's energy every $2206$\,s, so $\eta=\lambda_e P/e=2.6$. Suppose the
+battery is large and CGR offers at least three satellites of this
+period and window whose pass phases are unknown to the source at
+decision time (plan model~(i)). The two candidates are $k\in\{2,3\}$; the ceiling test \eqref{eq:ceiltest}
+compares added starvation $P(3/2.6-1)=882$\,s against order-statistic
+gain $g_2-g_3=463$\,s, so the floor wins: $k_{\mathrm{pol}}=2$. The
+resulting mean $\PAoIper$ is $P+\E[R_{\min,2}]+T_s=5736+1513+10\approx
+7.3\times10^3$\,s ($\approx 2.0$\,h), versus $8.2\times10^3$\,s
+($\approx2.3$\,h) for a single copy, an $11\%$ freshness gain for one extra
+copy, whereas $k{=}3$ would \emph{lose} ground
+($\mathcal{A}(3)-\mathcal{A}(2)\approx+419$\,s) by starving one window in
+$7.5$. The gain is the phase-agnostic one: were the pass phases known
+and the routes reliable, a single copy on the earliest route would tie
+(Remark~\ref{rem:uncertainty}).
+
+\paragraph{The order-statistic profile.}
+For the order-statistic profile \eqref{eq:hord} of plan-aware placement, the two-candidate structure needs no increment condition. A further copy rides a later route, so $h^{\mathrm{ord}}_k$ is
+non-decreasing in $k$ and the right side of \eqref{eq:gainboundq} is
+non-positive; and below $\eta$, where $\peff{=}1$,
+$\mathcal{A}_q(k)-\mathcal{A}_q(k{+}1)=q(1-q)^k\bigl[P+s_k\bigl(
+h^{\mathrm{ord}}_k-\E[R_{(k+1)}]\bigr)\bigr]/(s_ks_{k+1})>0$ for $q<1$,
+because no residual exceeds the gap $G<P$ (for $\delta>0$ and routes
+of the gating period $P$).
+
+\section{Tail formula: derivation and comparison with simulation}\label{sm:tail}
+Corollary~\ref{cor:tail} of the article gives the tail of the per-update peak in closed form, \eqref{eq:tailcf}. This note derives it and compares it with simulation.
+
+\paragraph{Derivation of \eqref{eq:tailcf}.}
+Write the deadline as $d=T_s+jP+r$ with $0\le r<P$, so that
+$\PAoIper>d$ if and only if $JP+R_{\min,k}>jP+r$. Since
+$0\le R_{\min,k}\le G<P$, the event holds whenever $J\ge j{+}1$, never
+when $J\le j{-}1$, and for $J=j$ exactly when $R_{\min,k}>r$, which has
+probability $((G-r)/P)^{k}$ for $r\le G$ and zero otherwise. With $J$
+geometric and independent of the residual, summing the two cases gives
+\eqref{eq:tailcf}.
+
+\paragraph{Comparison with simulation.}
+In the energy-abundant regime ($\peff{=}1$) and for a deadline within
+one period of the minimum ($j{=}1$), \eqref{eq:tailcf} makes the tail
+the $k$-th power of its single-copy value; this is the polynomial
+reduction that the article reports at $d{=}1.5P$
+(Fig.~\ref{fig:ccdf}; quantiles are per seed). The
+reduction is not a feature of that one deadline: the per-seed ratio of
+the single-copy to the four-copy violation probability rises
+monotonically from $1.9\times$ at $d{=}1.1P$ through $7.7\times$ at
+$1.4P$ to $35\times$ at $1.6P$ and $119\times$ at $1.7P$, as
+the inverse cube of $(G-r)/P$ dictates. The simulated $99$th percentile
+is $1.895\pm0.0001\,P$ ($k{=}1$) and $1.589\pm0.001\,P$ ($k{=}4$),
+against the closed form $T_s+P+G-P(0.01)^{1/k}$.
+
+For a renewal
+segment the single-copy tail is immediate from \eqref{eq:renewal}:
+$\Pr(\OPAoI>d)=\Pr(V>d-T_s)$.
+
+\section{Delivery versus copies with a RUCoP-style decision core}\label{sm:rucop}
+The instance behind the delivery-versus-copies figures of
+Section~\ref{sec:policy} is the following. Rather than
+reproduce the full CGR-UCoP pipeline, we implemented its decision core,
+a RUCoP-style holder-set backward induction over the time-ordered
+contacts that budgets transmissions and is checked against the closed
+form $1-(1-q)^k$ on a symmetric plan. We solved it on one heterogeneous
+uncertain diamond, five parallel relays with availabilities $0.8$,
+$0.7$, $0.6$, $0.5$, and $0.4$ (\texttt{e\_rucop.py}), to obtain a
+delivery-versus-copies frontier. The frontier is concave, as it must be for
+independent parallel routes taken in order of reliability, so copies
+beyond the knee buy little delivery; the percentages quoted in the
+article are specific to the instance, and the
+concavity, not the number, is the point.
+
+\section{Degree-mixing bound: proof, finite batteries, and route failures}\label{sm:mixbound}
+This note gives the proof of Proposition~\ref{prop:mixing} of the article in full, the exact computation of how closely a finite battery approaches the bound \eqref{eq:mixbound}, and the computation under route failures, for which no bound is proved.
+
+\begin{proof}[Proof of Proposition~\ref{prop:mixing}]
+Let $p$ be the long-run fraction of epochs that fire (the analog of
+$\peff$ for a general policy) and
+$m=\E[K\mid K\ge1]$ the mean degree of a fired update; energy
+conservation gives $pm\le\eta$. A fired update's peak is
+$JP+R_{\min,K}+T_s$ with $\E[J]=1/p$ (Palm inversion, as for
+\eqref{eq:obj}). The residuals are independent of the battery, because
+the policy does not see the copies' contact phases, so
+$\E[R_{\min,K}]=\E[g_K\mid K\ge1]\ge\bar g(m)$ by Jensen's inequality:
+$g_k=P(1-\delta)^{k+1}/(k+1)$ is convex in $k$, being a product of two
+positive, non-increasing, convex functions. Hence $\E[\PAoIper]-T_s\ge P/p+\bar g(m)$
+with $p\le\min(1,\eta/m)$. For $m\le\eta$ the right side is at least
+$P+\bar g(m)$, which decreases in $m$. For $m\ge\eta$ it is at least
+$\varphi(m)=Pm/\eta+\bar g(m)$, which increases in $m$: on an interval
+$(k,k{+}1)$ that contains a point $m\ge\eta$ its slope is
+$P/\eta-(g_k-g_{k+1})>P/\eta-P/(k{+}1)>0$. The minimum over $m$ is
+therefore at $m=\operatorname{clip}(\eta,1,K_{\max})$, which gives
+\eqref{eq:mixbound}. At $\eta\le1$, at integer $\eta$, and at
+$\eta\ge K_{\max}$ the right side of \eqref{eq:mixbound} is the
+large-battery value $P/\peff(k)+g_k+T_s$ of the fixed degree
+$k=\operatorname{clip}(\eta,1,K_{\max})$.
+\end{proof}
+
+\begin{proof}[Proof of the approach to the bound]
+Let $\eta\in(1,K_{\max})$ be non-integer, let the harvest $A$ per
+period be i.i.d.\ with mean $\eta$ and $\E e^{\theta_0A}<\infty$ for
+some $\theta_0>0$, and let $B\ge2\lceil\eta\rceil$. The two-level rule
+fires $\lceil\eta\rceil$ copies when $b\ge B/2$, fires
+$\lfloor\eta\rfloor$ copies when $\lfloor\eta\rfloor\le b<B/2$, and
+skips when $b<\lfloor\eta\rfloor$. Put $c=B/2$ and
+$V(b)=e^{\theta|b-c|}$. Each of $\E e^{\theta(A-\lceil\eta\rceil)}$,
+$\E e^{-\theta(A-\lfloor\eta\rfloor)}$, and $\E e^{-\theta A}$ equals
+one at $\theta{=}0$ and has a negative derivative there (the means of
+the exponents are $\eta-\lceil\eta\rceil<0$,
+$\lfloor\eta\rfloor-\eta<0$, and $-\eta<0$), so there is a
+$\theta\in(0,\theta_0)$ at which their maximum $\rho$ is below one. Let
+$b'$ be the battery one period after $b$. If $b\ge c$, then
+$|b'-c|\le\max\{|b-c|+A-\lceil\eta\rceil,\ \lceil\eta\rceil\}$; if
+$b<c$ and $u\in\{\lfloor\eta\rfloor,0\}$ copies are fired, then
+$|b'-c|\le\max\{|b-c|-(A-u),\ A\}$. Hence
+\[
+\E\bigl[V(b')\mid b\bigr]\le\rho\,V(b)+C,\qquad
+C=\E e^{\theta A}+e^{\theta\lceil\eta\rceil},
+\]
+with $\rho$ and $C$ independent of $B$, and in stationarity
+$\E_\pi V\le C/(1-\rho)$. By Markov's inequality the skip probability is
+$\sigma=\Prob_\pi(b<\lfloor\eta\rfloor)\le
+\tfrac{C}{1-\rho}\,e^{-\theta(B/2-\lfloor\eta\rfloor)}$, and, since
+$x_+\le e^{\theta x}/\theta$, the mean harvest lost to the cap is
+$L\le\E\bigl[(b+A-B)_+\bigr]\le
+\tfrac{C\,\E e^{\theta A}}{\theta(1-\rho)}\,e^{-\theta B/2}$. Both decay
+geometrically in $B$. The rule fires with probability $p=1-\sigma$ and,
+by work conservation, spends $\eta-L$ copies per period, so its mean
+fired degree is $m=(\eta-L)/p$. It fires only the two adjacent degrees,
+between which $\bar g$ is linear, so its mean peak is exactly
+$P/p+\bar g(m)+T_s$, which exceeds the bound by
+$P\sigma/(1-\sigma)+\bar g(m)-\bar g(\eta)=O(\sigma+L)$.
+\end{proof}
+
+\paragraph{Attainment.}
+For Poisson harvest the bound is not attained at any finite battery.
+For $\eta\ge1$, equality in the chain of inequalities above requires
+$p=1$; but a run of $B{+}1$ periods without harvest has positive
+probability, and a policy that fired in each of them would spend more
+than $B$ copies, so every policy skips with positive stationary
+probability. For $\eta<1$, equality requires $pm=\eta$, that is, no
+harvest lost to the cap, whereas $\Prob(A>B)>0$ loses energy in every
+state. The hypothesis on the harvest matters: under deterministic
+harvest $A\equiv\eta\in\mathbb{N}$ the degree $k=\eta$ fires at every
+epoch and attains the bound at any $B\ge\eta$.
+
+\paragraph{The gap of a fixed degree.}
+Beside the maximum of $9.1\%$ at $\eta\approx1.72$ that the article
+quotes for $\delta{=}0.1$, the best fixed degree is $6.1\%$, $3.3\%$,
+$2.0\%$, and $1.3\%$ staler than the bound at
+$\eta=1.5$, $2.5$, $3.5$, $4.5$. The maximum varies little with the
+duty cycle ($8.6$--$9.2\%$ for $\delta\le0.3$;
+\texttt{check\_mixing\_bound.py}).
+
+\paragraph{Plan-aware placement.}
+The residual $g_{K_{\max}}$ that the article's plan-aware source attains
+with one copy is below $\bar g(\eta)$ for $\eta<K_{\max}$; it is the
+order-statistic profile \eqref{eq:hord} at $q{=}1$.
+
+\paragraph{Exact optimum at a finite battery.}
+Supplementary Table~\ref{sm:tab:exact} gives the exact optimum over battery-feedback
+degree policies, as a percentage above the bound
+\eqref{eq:mixbound} (\texttt{check\_mixing\_exact.py}: Poisson harvest;
+Dinkelbach iteration with policy iteration in the inner step). The
+optimum is never below the bound (the smallest difference over the
+cases computed is $3\times10^{-14}P$, a numerical zero, at
+$\eta{=}0.5$ with a large battery). At non-integer $\eta$ the
+difference decays geometrically in $B$; at integer $\eta$, where the
+degree-$\eta$ chain has zero drift, it decays only polynomially (as
+$1/B$ at $\eta{=}1$, and by a factor of $2.5$ to $3.2$ per doubling of
+$B$ at $\eta{=}2$ and $3$). In the
+configuration of experiment E21 ($K_{\max}{=}6$, $B{=}64$) the
+fixed-degree rule is $0.56\%$, $0.64\%$, $0.69\%$, and $0.74\%$ above
+the bound at $\eta=1,2,3,4$, and the exact optimum is $0.49\%$,
+$0.12\%$, $0.08\%$, and $0.06\%$ above it; the exact value of the
+two-level rule lies within the simulated confidence interval at every
+energy level.
+
+\begin{table}[t]
+\caption{Exact optimum over battery-feedback degree policies minus the
+bound \eqref{eq:mixbound}, as a percentage of the bound
+($\delta{=}0.1$, $K_{\max}{=}4$, Poisson harvest).}
+\label{sm:tab:exact}
+\centering
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{9pt}
+\footnotesize
+\begin{tabular}{rrrrr}
+\hline
+$\eta$ & $B=4$ & $B=8$ & $B=16$ & $B=32$\\
+\hline
+0.50 & 0.364 & 0.002 & 0.000 & 0.000\\
+1.00 & 9.284 & 4.543 & 2.113 & 1.011\\
+1.50 & 4.200 & 0.853 & 0.052 & 0.000\\
+1.72 & 4.412 & 1.098 & 0.123 & 0.003\\
+2.00 & 5.269 & 1.916 & 0.683 & 0.277\\
+2.50 & 5.263 & 1.313 & 0.199 & 0.007\\
+3.00 & 5.390 & 1.815 & 0.569 & 0.206\\
+3.50 & 5.383 & 1.526 & 0.319 & 0.028\\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Route failures.}
+Let each copy succeed independently with probability $q<1$, and let the
+degree sequence be stationary and independent of the route outcomes and
+of the copy phases. An update of degree $K$ succeeds with probability
+$s_K$, and by the argument of Proposition~\ref{prop:uncertain} the mean
+peak is $(P+\E[H_K])/\E[s_K]+T_s$ with $H_k=s_kh_k(q)$ and
+$s_0=H_0=0$, to be minimized over the distribution of $K$ on
+$\{0,\dots,K_{\max}\}$ subject to $\E[K]\le\eta$. The objective is a
+ratio of two linear functionals of that distribution and the constraint
+is linear, so the minimum is attained at a vertex of the feasible
+polytope: a point mass, or a mixture of two degrees that meets the
+energy constraint with equality. Enumerating the vertices
+(\texttt{check\_mixing\_bound.py}) gives Supplementary Table~\ref{sm:tab:q}, from which the article quotes
+the maxima. In every case computed the best mixture uses two adjacent
+degrees.
+
+\begin{table}[t]
+\caption{Largest relative excess of the best fixed degree over the best
+two-degree mixture, over $\eta$, under independent per-copy success $q$
+($K_{\max}{=}8$), and the energy adequacy at which it occurs.}
+\label{sm:tab:q}
+\centering
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{9pt}
+\footnotesize
+\begin{tabular}{rrrrr}
+\hline
+ & \multicolumn{2}{c}{$\delta=0.1$} & \multicolumn{2}{c}{$\delta=0.3$}\\
+$q$ & excess & at $\eta$ & excess & at $\eta$\\
+\hline
+1.000 & 9.07\% & 1.721 & 8.77\% & 1.769\\
+0.900 & 11.05\% & 1.624 & 11.62\% & 1.658\\
+0.800 & 12.44\% & 1.534 & 13.51\% & 1.558\\
+0.667 & 13.42\% & 1.423 & 14.72\% & 1.437\\
+0.500 & 13.20\% & 1.298 & 14.36\% & 1.305\\
+0.400 & 12.22\% & 1.230 & 13.12\% & 1.234\\
+0.200 & 7.94\% & 1.107 & 8.25\% & 1.108\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Software, seeds, statistical conventions, and Tier-1 traceability}\label{sm:setup}
+\paragraph{Software, seeds, and hardware.}
+Beyond the versions given in the article: Tier~1 is tested on Python
+3.10--3.12 in continuous integration,
+and the two Tier-2 patches, our energy module and $k$-copy router, are
+shipped with the artifact.
+Contact plans are static ION-format plans (one \texttt{a contact} line
+per window with start, end, endpoints, and rate); CGR (dtnsim's
+\texttt{cgrModel350}) computes routes per bundle at its forwarding event
+and recomputes when a fault blocks the chosen next hop; relay faults are
+dtnsim's native exponential ON/OFF process (scenario S2). Real-ephemeris plans
+are propagated with Skyfield~1.48 from CelesTrak two-line elements whose
+SHA-256 is recorded in the artifact. The ION nodes ran on one
+Ubuntu~24.04 LTS virtual
+machine (Intel Core i9-12900K host, User Datagram Protocol (UDP)
+convergence layer over loopback), so the reported dispatch lag is a
+software quantity, not a radio one. Each Tier-2 run's seed is recorded.
+The Tier-2 seed counts are ten for the two-relay,
+unified, and heterogeneous-chain experiments (the relay-battery sweep of
+the chain included), five for the atomic
+experiment, and three for the capacity experiment.
+
+\paragraph{Statistical conventions.}
+Three details complete the conventions of the article. The
+Student-$t$ quantile comes from a table that rounds the
+degrees of freedom down, which makes the $12$- and $20$-seed intervals
+$1$--$2\%$ wider than exact. Each experiment's
+pass criterion is stated in its script and in the artifact's validation
+matrix. Quantiles
+are across-seed means of per-seed quantiles, with their own interval.
+
+\paragraph{What each design can resolve.}
+The article states the criterion and the detectable differences by tier
+(\texttt{check\_resolution.py}). The difference is paired over seeds where per-seed values are
+recorded and is otherwise formed from the two recorded intervals, which
+is conservative when arms that share seeds are positively correlated.
+
+Resolved by this criterion
+are the starvation penalties, the gains of the degree rule over a
+single copy and over maximal replication, the single-copy penalty under
+bursty faults, the route-set gains under faults, the
+advantage of partial-firing rules at $\eta{=}2$ and $\eta{=}3$, the
+placement gains up to $\eta{=}3$, the margins of the policy sweep, the
+cost of the estimator, and the retreat of the best fixed
+degree under persistent harvest. The two marginal findings that the article names are two copies against
+one at $\eta_{\mathrm{g}}{=}3$ in the two-relay comparison
+($\eta_{\mathrm{g}}$ is the energy adequacy per update,
+Note~\ref{sm:tworelay}) and the $32$-copy relay battery against no
+energy constraint.
+
+\emph{Not} resolved, and therefore
+reported as ties, are: floor-greedy against the set-point at
+$\eta{=}2.5$ and greedy at $\eta{=}4$ (both $0.05\%$); all fault-free
+route-set comparisons; phase-aware against CGR-order placement at
+$\eta{=}4$; two against three copies at $\eta{=}3$ under bursty faults,
+at every persistence; the affordable degrees of the unified Tier-2
+experiment (Note~\ref{sm:unified}); two
+copies against one at $\eta_{\mathrm{g}}{=}1$ and $6$ with the $32$-copy
+battery in the two-relay comparison; and
+the $64$-copy relay battery against no energy constraint on the
+heterogeneous chain. The script does not cover the prediction-error
+experiment, whose means are single long runs and whose ordering follows
+from \eqref{eq:objq}, or the delivery-versus-copies illustration of
+Note~\ref{sm:rucop}, which is an exact computation.
+
+\paragraph{Where intervals are recorded.}
+Intervals are recorded for the residual-law sweeps
+(half-width at most $0.13\%$ of the mean), for the work-conservation,
+matched-budget, adaptive-baseline, route-set, decision-rule, policy,
+and estimator experiments (at most $0.6\%$), for the bursty-fault
+experiment (at most $1.2\%$), and for the tail (Fig.~\ref{fig:ccdf}) and
+order-preservation experiments. The remaining Tier-1 experiments
+record across-seed means only, among them the threshold, ceiling,
+finite-battery, bursty-harvest, renewal, uncertainty, phase-mixing, and
+two-copy-gain sweeps; their conclusions are locations of minima or
+agreements with closed forms, and where a later experiment repeats one
+of them with paired seeds we quote that interval. For Tier~2,
+half-widths are at most $1.2\%$ in the unified and atomic experiments;
+the two-relay comparison is reported through paired per-seed
+differences, and the capacity experiment, which has three seeds,
+through per-seed ratios.
+
+\paragraph{Tier-1 traceability.}
+Supplementary Table~\ref{sm:tab:trace} is the audit trail of the first tier: each
+row names an analytical claim of the article, the statistic its
+experiment computes, and the outcome against the pass criterion. In the bursty-harvest experiment (E15),
+correlation moves the $99$th percentile at $\kstar$ from $1.78P$ to
+$3.07P$, the Markov-renewal effect of Section~\ref{sec:r3hard}.
+
+\begin{table*}[t]
+\caption{Tier-1 traceability: analytical claim $\to$ model-exact check (time normalized to $P{=}1$).}
+\label{sm:tab:trace}
+\centering
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}}
+\hline
+Claim & Check & Outcome \\
+\hline
+Residual law, Thm.~\ref{thm:r1} & KS to mixed law; mean/peak exponents in $(1{-}\delta)$ & KS $0.002$; slopes $1.98/1.00$ (Fig.~\ref{fig:r1}) \\
+Fixed-plan mixing, Rem.~\ref{rem:fixedmix} & phase KS-to-uniform, corr.; commensurate control & $0.001$, $|\text{corr.}|{=}0.002$; locked: KS $0.89$ \\
+Two-copy gain, Thm.~\ref{thm:r2} & Gini identity; ratio $\tfrac23(1{-}\delta)$; same-bottleneck & matched (Fig.~\ref{fig:r2gain}); zero gain \\
+Threshold, \eqref{eq:kstar}, Thm.~\ref{thm:r3} & unimodality; staircase, saturation & argmin brackets $\eta$ (Figs.~\ref{fig:r3unimodal},~\ref{fig:r3kstar}) \\
+Ceiling branch \eqref{eq:ceiltest} & fine $\eta$-sweep on $[3,4]$ & flip at $\eta^\star{=}3.824$ \\
+Work conservation, Lem.~\ref{lem:work} (E9--E10) & $k\peff{=}\eta{-}L$; $k{=}1$ Pollaczek--Khinchine law; Poisson vs.\ deterministic & $\le\!1.2{\times}10^{-4}$; distribution-free; $\peff(1){=}\eta$ \\
+Finite $B$, Sec.~\ref{sec:r3hard} & $\kstar$ vs.\ $B$ (E11); exact chain & $4\to2$ as $B$: $64\to4$ ($\eta{=}4$); chain reproduces every point \\
+Bursty harvest (E15) & Markov-modulated dwell sweep, $\eta{=}3$ & $\kstar$ invariant to dwell $10$; work conservation $\le\!3.1{\times}10^{-4}$; $k{=}2$ from dwell $20$ (Fig.~\ref{fig:e15}) \\
+Renewal laws \eqref{eq:renewal}, \eqref{eq:invcond} & det., jitter, exp., Pareto; inversion threshold & $\E[R]$ within $1\%$; crossing matched (Fig.~\ref{fig:inversion}) \\
+Uncertainty, Prop.~\ref{prop:uncertain} (E18) & \eqref{eq:objq} vs.\ sim over $q{\times}k{\times}\eta$ & within $0.7\%$; optimum equals the rule's choice \\
+Increment cond., Prop.~\ref{prop:uncertain}(iv) & proof steps at $2{\times}10^{5}$ random points; $840$-point grid & every step holds; grid minimum margin $0.067P$ \\
+Mixing bound, Prop.~\ref{prop:mixing} (E21) & all simulated policies vs.\ \eqref{eq:mixbound}; two-level rule & none below by more than its CI; two-level rule within $0.03\%$ \\
+Estimator in the loop (E21) & $\hat\eta$ with hysteresis; i.i.d., Markov, step harvest & within $0.7\%$ of known $\eta$ at integer $\eta$ \\
+Bursty faults (E19) & Markov route faults, dwell $1.5$--$75$ & means move $<1.3\%$; optimum in or tied with candidate set \\
+Order preservation (E20) & scenario S3, first-in-first-out segments, two cadences & zero inversions (structural); $\E[Z]{+}\E[Y]$ exact to $0.03\%$ \\
+\hline
+\end{tabular}
+\end{table*}
+
+\section{Two-relay plan under faults: the controlled comparison}\label{sm:tworelay}
+The two-relay experiment of the article generates an update every
+$\GEN{=}300$\,s (about $19$ per period), so its energy axis is the
+adequacy per update, $\eta_{\mathrm{g}}=\lambda_e\GEN/e$, not the
+per-period $\eta$ of Section~\ref{sec:r3}; the ratio of $5.9$--$6.5$
+against the stock router holds at every level of $\eta_{\mathrm{g}}$
+with the five-copy source battery.
+
+\paragraph{Controlled comparison.}
+In the controlled comparison (\texttt{run\_r3\_cgr\_control.sh}; one
+and two copies in our router) the single-copy results are identical,
+seed for seed, to the
+stock router's ($8.9P$ at $\eta_{\mathrm{g}}{=}0.6$), so the router is
+not the cause.
+
+With the $32$-copy battery the energy levels fall into
+three cases. At $\eta_{\mathrm{g}}{=}1.5$ and $2$, below the two copies'
+energy demand, two copies are staler by $0.49P$ and $0.46P$ (paired
+per-seed differences, $95\%$ CIs excluding zero): the starvation side
+of the threshold. At $\eta_{\mathrm{g}}{=}3$ and $6$, where energy
+suffices, a single copy at $0.71P$ is as fresh as two or fresher (by
+$0.15\pm0.14P$ and $0.05\pm0.11P$). At the lowest level,
+$\eta_{\mathrm{g}}{=}0.6$, the large ratio remains ($7.7P$ against
+$1.3P$), and $\eta_{\mathrm{g}}{=}1$ is the transition between the two
+($1.5P$ against $1.2P$, not resolved). Wherever the large ratio remains (at the lowest level, and at
+every level with the five-copy battery) the source cannot keep up with its own updates, through lack
+of energy at $\eta_{\mathrm{g}}{=}0.6$ and because five copies cannot
+serve the roughly $19$ updates that queue for a pass; the ratio then
+reflects a standing backlog rather than the order-statistic hedge.
+
+\paragraph{Why no hedge appears.}
+The structural cause is the bent pipe that the article describes. The
+single-copy tie that results is the $q\to1$ limit of \eqref{eq:hord},
+not the fault-free oracle tie. The hedge as a function of the
+per-pass success $q$ is computed model-exactly in the matched-budget
+comparison of Note~\ref{sm:matched}.
+
+\section{Unified experiment and heterogeneous chain: further numbers}\label{sm:unified}
+In the unified Tier-2 experiment (E16), among the degrees that energy
+affords, the second copy changes the across-seed mean by $-0.6\%$ in
+$\OPAoI$ and $-0.8\%$ in $\PAoIper$, and the third by a further $-0.2\%$
+to $-0.3\%$. The paired per-seed differences in $\OPAoI$ are
+$-44\pm131$\,s for the second copy and $-16\pm98$\,s for the third,
+against a mean of $7.4\times10^{3}$\,s; in $\PAoIper$ they are
+$-0.8\pm1.8\%$ and $-0.3\pm1.3\%$. Besides the two peak metrics the
+experiment records the mean delay, the delivered and admitted counts,
+and the energy per update ($ke$).
+
+For the reference seed (seed~7) of the heterogeneous chain (scenario S3) the measured
+mean end-to-end delay is $6754$\,s against a predicted
+$3617{+}758{+}2454{=}6829$\,s.
+
+\section{Real ephemeris: residual law and phase alignment}\label{sm:ephem}
+Section~\ref{sec:sim} reports the residual law on the reference
+satellite of the Iridium-NEXT plan (polar ground station;
+cf.~\cite{ma2026igso}) and the range of the residual-min ratio over
+$40$ companions. The pair scan instantiates
+the plan-model taxonomy of Section~\ref{sec:r3} on real orbits: the
+anti-phased pair (residual correlation $-0.51$) is plan model~(ii); the best
+near-independent pair (correlation $0.07$, plan model (i)) matches the
+product form \eqref{eq:rminprod} within $4.3\%$, the other
+near-independent pairs within $5$--$7\%$; and the phase-locked pair
+(correlation $+0.88$) is plan model~(iii). The
+mean ratio over the $40$ pairs is $0.61$, the ensemble reference. The dependence of
+fixed-plan residuals on a common arrival instant is thus a measured
+phenomenon on operational constellations, not a technicality.
+
+\section{Matched-budget comparison of degree rules}\label{sm:matched}
+The set-up is the article's ($K_{\max}{=}3$, $B{=}12$, per-pass route
+success $q{=}2/3$ on every route, ten seeds); all schemes commit copies
+to the plan-earliest routes, and $\eta$ is swept. Numerically
+$q{=}2/3$ is the availability of the Tier-2
+relays, but it is not the effective $q$ of dtnsim's stall-type faults
+(Section~\ref{sec:sim}); the experiment therefore shows the hedge
+as a function of $q$, not the hedge of the Tier-2 scenarios. In our
+single-energy-bottleneck abstraction an
+E-CGR-style battery validation~\cite{ecgr} coincides with the energy
+gate, which is why the gated $k{=}1$ baseline stands for such a rule.
+
+\paragraph{Three regimes.}
+Beside the transition values quoted in the article (mean $\PAoIper$ in
+units of $P$, $95\%$ CIs below $\pm0.04$): in the energy-scarce regime
+($\eta\le1.5$) the rule and the single copy give $3.14$ at
+$\eta{=}0.5$ and delivery-max $6.47$; the transition is
+$\eta{=}2$--$2.5$; and in the energy-abundant regime ($\eta\ge3$) the
+rule and full diversity give $1.32$ and the single copy $1.64$.
+
+\paragraph{Fault-free tie and phase ordering.}
+The same harness also tests Remark~\ref{rem:uncertainty}
+and the phase ladder jointly: on a two-route plan with $q{=}1$ (no
+faults), a single copy \emph{ties} $k{=}2$ within CI for every plan
+structure (locked, independent, anti-phased), by construction in this
+harness, where the single copy rides the earlier of the two routes (the
+non-trivial instance of the tie is the Tier-2 atomic experiment);
+whereas at $q{=}2/3$
+the two-copy set reduces mean $\PAoIper$ by $16$--$20\%$ with the
+predicted ordering
+anti ($1.378$) $<$ independent ($1.418$) $<$ locked ($1.497$).
+
+\paragraph{Battery-adaptive rules.}
+For the three battery-state-adaptive rules that the article defines,
+the per-case means are these. Where energy binds, the set-point is up to
+$29\%$ fresher than greedy at $\eta{=}1$ ($1.70$ against $2.20$), and
+floor-greedy equals it
+there (both fire one copy per affordable epoch). In the transition and
+energy-abundant regimes floor-greedy gives $1.356$ against the
+set-point's $1.375$ at $\eta{=}2$, and greedy and earliest-$K$ give
+$1.286$ and $1.289$ against $1.321$ at $\eta{=}3$, because
+with faults present firing a \emph{partial} degree beats the occasional
+all-or-nothing skip. The differences at
+$\eta{=}2.5$ (floor-greedy) and $\eta{=}4$ (greedy) are not resolved
+(Note~\ref{sm:setup}).
+
+\paragraph{Scripts.}
+\texttt{e\_baselines.py} runs this comparison, and
+\texttt{e18\_uncertain.py} the check of \eqref{eq:objq} that the
+article reports (E18).
+
+\section{Decision rules in the style of E-CGR and RUCoP: definitions and reductions}\label{sm:rules}
+The five decision rules of Fig.~\ref{fig:cgrfamily}, on the instance
+that the article describes, are defined as follows.
+
+\begin{list}{}{\setlength{\leftmargin}{1.2em}\setlength{\itemindent}{-1.2em}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\topsep}{3pt}\setlength{\itemsep}{1.5pt}\setlength{\parsep}{0pt}}
+\item \emph{E-CGR-style rule}: CGR's candidate routes in earliest-arrival
+order are validated against the energy state (a transmission must
+leave the battery at or above a reserve), and the first route that
+passes carries one copy; if none passes the bundle is held, which under
+paced generation means the held update is superseded by the next (we
+report reserves of $0$ and $1$ copy; they differ by $<0.5\%$).
+\item \emph{RUCoP-style rule}: the holder-set MDP core of
+Note~\ref{sm:rucop} with its budget at $K_{\max}$
+(delivery-optimal, energy-blind), committing to the most reliable
+routes.
+\item \emph{RUCoP-style set $+$ degree cap}: the same route set under
+$k_{\mathrm{pol}}(\eta)$.
+\item \emph{Degree rule}: $k_{\mathrm{pol}}(\eta)$ copies on the
+$k_{\mathrm{pol}}$ earliest routes (CGR order, as realized by our router).
+\item \emph{Degree rule $+$ phase-aware placement}: $k_{\mathrm{pol}}(\eta)$ with the
+per-bundle subset rule of Section~\ref{sec:policy}.
+\end{list}
+
+On this instance both reimplemented rules simplify. The E-CGR-style
+validation reduces to a reserve-gated single copy on CGR's earliest
+route: all routes draw the same battery, so validation never reorders
+them. The RUCoP-style optimization reduces to committing its budget to
+the most reliable routes; the MDP is run only to confirm this.
+
+\section{Correlated (bursty) route faults (E19)}\label{sm:e19}
+Experiment E19 gives each route a two-state Markov availability with
+lag-one autocorrelation $\rho_1\in\{0,0.5,0.9,0.98\}$ (mean down-dwell $1.5$,
+$3$, $15$, and $75$ periods) at the stationary $q{=}2/3$, everything else as in the matched-budget
+harness (Note~\ref{sm:matched}). Beyond the findings of the article,
+the freshest fixed degree is the
+rule's choice at $\eta{=}2$ and $\eta{=}6$ at every persistence.
+
+The tie between $k{=}2$ and $k{=}3$ at $\eta{=}3$ holds already at $\rho_1{=}0$
+($1.321\pm0.001$ versus $1.320\pm0.002$), and the nominal argmin flips
+between the two degrees: it is the finite-battery effect of
+Section~\ref{sec:r3hard} at $k{=}\eta$ with $B{=}12$, not an effect of
+persistence. The exact battery chain for this configuration gives
+$1.3212P$ versus $1.3204P$, the simulated tie, so here the rule's choice
+is exact only from $B{=}12$, above the $B^{\dagger}(3){=}9$ of the
+configuration of Section~\ref{sec:policy}.
+
+What persistence changes is the variance: the across-seed
+interval of the single-copy mean widens three- to five-fold from
+$\rho_1{=}0$ to $0.98$, the same tail effect that bursty harvest has in
+E15.
+
+For CGR-order placement the i.i.d.\ prediction is the
+order-statistic profile \eqref{eq:hord}; it reproduces the simulated
+means to within $0.5\%$ up to $\rho_1{=}0.9$ and $1.2\%$ at
+$\rho_1{=}0.98$, except in the cells with $k{=}\eta$ exactly, where the
+finite battery lowers $\peff$ below its fluid value and the simulation
+sits $4\%$ above, which is the work-conservation correction of
+Section~\ref{sec:r3hard} (\texttt{e19\_bursty\_faults.py}).
+
+\begin{table*}[t]
+\caption{ION regression of measured delay on predicted residual:
+$95\%$ intervals for the slope by method, for all $974$ bundles and for
+the $879$ bundles that waited for a window, with the half-width (or
+bootstrap interval) of the intercept in seconds.}
+\label{sm:tab:ion}
+\centering
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{9pt}
+\footnotesize
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{all bundles} & \multicolumn{2}{c}{gap arrivals}\\
+Method & slope & intercept & slope & intercept\\
+\hline
+Ordinary least squares (independence) & $[1.0132,1.0188]$ & $\pm0.082$ & $[0.9975,1.0018]$ & $\pm0.067$\\
+Newey--West, lag 6 & $[1.0133,1.0187]$ & $\pm0.102$ & $[0.9977,1.0017]$ & $\pm0.100$\\
+Newey--West, lag 8 & $[1.0133,1.0186]$ & $\pm0.105$ & $[0.9978,1.0016]$ & $\pm0.106$\\
+Newey--West, lag 16 & $[1.0132,1.0187]$ & $\pm0.119$ & $[0.9981,1.0013]$ & $\pm0.124$\\
+Newey--West, lag 32 & $[1.0138,1.0181]$ & $\pm0.126$ & $[0.9983,1.0010]$ & $\pm0.145$\\
+Clustered by cycle (120) & $[1.0141,1.0179]$ & $\pm0.094$ & $[0.9992,1.0001]$ & $\pm0.095$\\
+Moving-block bootstrap, 8 & $[1.0134,1.0183]$ & $[1.838,2.031]$ & $[0.9978,1.0015]$ & $[2.418,2.620]$\\
+Moving-block bootstrap, 16 & $[1.0131,1.0185]$ & $[1.824,2.056]$ & $[0.9981,1.0012]$ & $[2.402,2.645]$\\
+Moving-block bootstrap, 32 & $[1.0137,1.0183]$ & $[1.812,2.066]$ & $[0.9983,1.0010]$ & $[2.384,2.669]$\\
+Cycle bootstrap (120) & $[1.0141,1.0178]$ & $[1.832,2.019]$ & $[0.9992,1.0001]$ & $[2.417,2.606]$\\
+\hline
+\end{tabular}
+\end{table*}
+
+\section{ION cross-check: dependence analysis}\label{sm:ion}
+Section~\ref{sec:sim} reports the ION run (ION~4.1.4, the reference
+implementation~\cite{burleigh2007ion}), its regression, and the reading
+of its intervals. This note gives the remaining set-up and diagnostics
+(\texttt{dependence.py}, \texttt{results\_dependence.txt}, and the raw
+per-bundle log are in the artifact).
+
+\paragraph{Set-up.}
+The two nodes use BPv7 and the \texttt{ipn} scheme. The period is
+compressed so that $120$ cycles fit in two hours of wall-clock
+time; the $7.3$\,s cadence is incommensurate with $P$, so arrival phases are
+quasi-uniform; and the mixed residual law appears in the delay
+histogram as an atom near zero plus a uniform slab over the
+$54$\,s gap.
+
+\paragraph{Dependence of the regression residuals.}
+Beside the autocorrelations quoted in the article, the Durbin--Watson statistic is $1.2$, and the
+intraclass correlation within a contact cycle is $0.34$. These pooled
+figures mix two things: $47\%$ of the residual variance is the lack of
+fit of one line to two populations (below), which repeats once per
+cycle, and the rest is the activation lag that the bundles waiting for
+one window share.
+
+\paragraph{Dependence-aware intervals.}
+Supplementary Table~\ref{sm:tab:ion} lists every interval. The four
+methods are Newey--West heteroskedasticity- and autocorrelation-consistent standard
+errors (truncation lags $6$ to $32$), standard errors clustered by
+contact cycle ($120$ clusters), a moving-block bootstrap (block lengths
+$8$, $16$, $32$), and a bootstrap over whole cycles ($2\times10^{4}$
+resamples each). The narrowest slope interval is that of the cycle
+bootstrap. The intercept is
+affected: its half-width grows from $0.08$\,s to as much as $0.13$\,s
+(block-bootstrap interval $[1.81,2.07]$\,s).
+
+\paragraph{The slope excess.}
+Bundles that waited for a window pay a contact-activation latency of
+$2.50$\,s on average, against the $0.55$\,s of bundles that arrive
+inside a window, and regressing across both populations
+adds $0.016$ to the slope. For the $879$
+bundles that waited, every interval of
+Supplementary Table~\ref{sm:tab:ion} contains unity.
+
+\paragraph{What the gap-only regression checks.}
+Within a cycle, delay minus
+predicted residual agrees to $22$\,ms (intraclass correlation $1.00$),
+so inside a cycle the delay is the predicted residual plus one
+constant; the subset regression therefore checks only that windows open when
+the plan says and that the lag does not vary with the residual.
+
+\paragraph{The activation lag.}
+The mean of the $120$ per-cycle lags is $2.51$\,s, with a standard deviation of
+$0.51$\,s across cycles.
+The per-cycle lag follows a slow sawtooth, typically falling by
+$0.16$\,s from one cycle to the next and jumping back by about a second
+(autocorrelation $0.52$ at lag one and $-0.39$ at lag nine). The
+clustered and cycle-bootstrap intervals, which treat cycles as
+independent, are therefore adequate for the slope but too narrow for
+the lag, which is why the article quotes the Newey--West interval.
+
+\section{Order preservation on the chain (E20)}\label{sm:e20}
+The two cadences of E20 are the Tier-2 cadence ($400$\,s; latency
+spread up to $117$ generation intervals) and one update per LEO period
+(about $5.5\times10^{3}$ and $380$ updates per seed); the simulation
+is of the three gated first-in-first-out (FIFO) segments of scenario
+S3, and the per-update peak is evaluated on the resetting subsequence.
+
+The structural argument of the article holds regardless of the latency
+spread, and it extends to routing: an
+earliest-arrival router over a shared plan preserves generation order too, since the
+earlier update could have taken the later update's route. Inversions
+therefore require consecutive updates to take different routes under
+\emph{changing} conditions (re-routing after a fault, or copies over
+distinct routes), which is exactly where our Tier-2 reconstruction
+counts only freshness-resetting deliveries and the identity is not
+relied upon.
+
+\section{Estimator in the loop (E21): precision and smoothing constant}\label{sm:estimator}
+E21 sweeps $\eta$ from $0.5$ to $8$.
+
+\paragraph{Precision.}
+The root-mean-square error of $\hat\eta$ that the article quotes is
+$0.28$ copies at $\eta{=}3$, and
+at $\eta=2,3,4,5,6$ the source holds the known-$\eta$ degree $91\%$,
+$80\%$, $71\%$, $65\%$, and $62\%$ of the time.
+
+\paragraph{Non-stationary harvest.}
+Under the Markov-modulated harvest of E15 the estimator-driven rule is
+fresher than every fixed degree by $0.5\%$ at a mean dwell of five
+periods and by $2.2\%$ at a dwell of ten (the article gives the
+shorter and the longer dwells). After a step of the harvest rate it
+first holds the new regime's degree within $67$ periods at the $90$th
+percentile.
+
+\paragraph{Smoothing constant.}
+The smoothing
+constant trades the stationary cost against the settling time after a step: with
+$\gamma{=}0.01$ the stationary cost at $\eta{=}3$ vanishes and the
+settling time rises to $234$ periods, and with $\gamma{=}0.2$ the cost
+is $1.5\%$ and the settling time ten periods.
+
+\section{Where the low-load regime ends (E17)}\label{sm:e17}
+\paragraph{Set-up.}
+The window's carrying capacity is fixed
+at $M{=}8$ bundles (contact rate set so a $430$\,s window serializes and
+volume-books exactly $M$; CGR is volume-aware), with $M{=}64$ as the
+unloaded control on the same seeds, and the offered update rate is swept
+from ${\sim}1$ to $16$ per period at $k{=}1$ (single relay) and $k{=}2$
+(three-relay staggered diamond, where each relay window carries about
+two thirds of the copies).
+
+\paragraph{Loaded against unloaded delay.}
+In the single-copy ratios of the article, the seed at $1.12$ is at the
+lowest load; at $\rho_{\mathrm{load}}{=}1$ paced arrivals are
+still stable; and at $\rho_{\mathrm{load}}{=}2$ the
+delivered fraction drops to the capacity ratio. Below capacity OPAoI
+keeps \emph{improving} with offered load, as more updates ride each
+window. Inside the
+boundary the low-load model holds to within a few percent, loosening to
+tens of percent in the worst seed exactly at capacity.
+
+\paragraph{Replication and the capacity boundary.}
+The two-copy
+run is only mildly affected at $8$ updates per period
+($\rho_{\mathrm{load}}{=}0.67$, ratios $1.05$--$1.13$) and past the wall
+at $16$ ($\rho_{\mathrm{load}}{=}1.33$, ratios $95$--$101$). Beyond the
+boundary the tools are those of contact-volume management (overbooking,
+CGR-ETO~\cite{bezirgiannidis}). This test sweeps one parameter on
+single-relay and three-relay plans; on a multi-hop path the same step
+is expected at the most loaded contact.
+
+\paragraph{References cited in this document (numbered as in the article).}
+{\footnotesize
+\cite{burleigh2007ion}~S.~Burleigh, Proc.\ IEEE CCNC, 2007, pp.~222--226;
+\cite{bezirgiannidis}~N.~Bezirgiannidis, C.~Caini, V.~Tsaoussidis, Int.\ J.\ Satell.\ Commun.\ Netw.\ 34~(5) (2016) 695--709;
+\cite{ecgr}~M.~Marchese, F.~Patrone, IEEE Trans.\ Green Commun.\ Netw.\ 4~(3) (2020) 890--902;
+\cite{kuipers1974}~L.~Kuipers, H.~Niederreiter, Uniform Distribution of Sequences, Wiley, New York, 1974;
+\cite{ma2026igso}~C.~Ma et al., Digit.\ Commun.\ Netw.\ 12~(10) (2026) 1563--1575.
+Full entries are in the article's reference list.\par}
+
+\end{document}

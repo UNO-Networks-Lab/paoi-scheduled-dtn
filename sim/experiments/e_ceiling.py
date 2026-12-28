@@ -110,7 +110,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader(); w.writerows(rows)
     print(f"\nsimulated optimum matches analytic branch in {ok}/{len(etas)} points")
-    print(f"-> wrote {os.path.join(RESULTS, 'ceiling_sweep.csv')}")
+    print("-> wrote results/ceiling_sweep.csv")
     print("PASS" if ok >= len(etas) - 1 else "CHECK")
 
 

@@ -105,7 +105,7 @@ def main():
     e2 = deliv[2] / deliv[K]
     print(f"\nAt k*=2 ours achieves {e2*100:.1f}% of RUCoP's delivery "
           f"using {2}/{K} = {2/K*100:.0f}% of the energy.")
-    print(f"-> wrote rucop_frontier.csv, rucop_compare.csv")
+    print("-> wrote rucop_frontier.csv, rucop_compare.csv")
 
 
 if __name__ == "__main__":

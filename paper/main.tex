@@ -1,7 +1,5 @@
 % !TEX program = pdflatex
 % Digital Communications and Networks (Elsevier) --- elsarticle format.
-% (IEEEtran lineage preserved at git tag `ieeetran-final`.)
-% AUTHORSHIP: temporary author block per author instruction (2026-08-05).
 \documentclass[twocolumn,3p,times,procedia]{elsarticle}
 % DCN CRC template (DcanLatexTemplate 2023.5.5): ecrc + journal banner assets.
 \usepackage{ecrc}
@@ -40,7 +38,7 @@
 \fancyhf{}
 \fancyheadoffset[RO,EL]{0pt}
 \fancyhead[RO,LE]{\footnotesize \thepage}
-\fancyhead[ER]{\em \footnotesize H. Wang, et al.}
+\fancyhead[ER]{\em \footnotesize H. Wang et al.}
 \fancyhead[LO]{\em \footnotesize Peak Age of Information in Scheduled DTNs: Energy-Aware Bundle Replication under Route Uncertainty}
 \usepackage{geometry}
 \geometry{left=1.25cm,right=1.15cm,top=1.9cm,bottom=1.9cm,foot=1.05cm}
@@ -63,7 +61,7 @@
 \newcommand{\PAoIper}{\mathrm{PAoI}^{\mathrm{per}}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prob}{\Pr}
-\newcommand{\ind}{\mathbb{1}}
+\newcommand{\ind}{\mathbf{1}}
 \newcommand{\Rmin}{R_{\min}}
 \newcommand{\Ymin}{Y_{\min}}
 \newcommand{\dutyeff}{\delta_{\mathrm{eff}}}
@@ -72,6 +70,31 @@
 \newcommand{\GEN}{\tau_{\mathrm{g}}}
 
 \journal{Digital Communications and Networks}
+
+% Section and table numbers of the Supplementary Material (supplement.tex).
+% Keep these in step with that file if its sections are reordered.
+\newcommand{\SMmixing}{1}
+\newcommand{\SMproofs}{2}
+\newcommand{\SMbattery}{3}
+\newcommand{\SMpolicy}{4}
+\newcommand{\SMtail}{5}
+\newcommand{\SMrucop}{6}
+\newcommand{\SMmixbound}{7}
+\newcommand{\SMsetup}{8}
+\newcommand{\SMtworelay}{9}
+\newcommand{\SMunified}{10}
+\newcommand{\SMephem}{11}
+\newcommand{\SMmatched}{12}
+\newcommand{\SMrules}{13}
+\newcommand{\SMbursty}{14}
+\newcommand{\SMion}{15}
+\newcommand{\SMorder}{16}
+\newcommand{\SMestimator}{17}
+\newcommand{\SMcapacity}{18}
+\newcommand{\SMtabexact}{1}
+\newcommand{\SMtabq}{2}
+\newcommand{\SMtabtrace}{3}
+\newcommand{\SMtabion}{4}
 
 \begin{document}\small
 \begin{frontmatter}
@@ -96,26 +119,25 @@ at Omaha, Omaha, NE 68182, USA}
 
 \cortext[]{Xiaoqian Zhang (Corresponding author), Department of
 Computer Science, University of Nebraska at Omaha, Omaha, NE 68182,
-USA (email: xiaoqianzhang@unomaha.edu).}
+USA (email: \mbox{xiaoqianzhang@unomaha.edu}).}
 
 \begin{abstract}
 We study peak age of information over scheduled, intermittently
-connected delay-tolerant networking paths that span satellite,
-unmanned-aerial-vehicle, and terrestrial segments and replicate bundles
-under an energy budget. Prior freshness analyses assume persistent or
-randomly failing links; none combines deterministic contact-plan gating,
-multi-copy replication, and an energy constraint. Below contact
-capacity, where energy rather than contact volume binds, we derive residual-wait and peak-age laws
-for scheduled contacts, closed-form under random schedule offsets and
-order-preserving delivery. A phase-mixing composition rule follows,
-whose two-copy gain equals half the mean absolute difference of path
-latencies and arises only under route uncertainty. With a large battery,
-the peak-age-optimal copy count brackets the energy harvested per
-period; this threshold extends to per-copy route success and yields a
-two-candidate rule atop Contact Graph Routing.
-Monte Carlo simulation validates every analytical result; a Bundle
-Protocol simulator, Iridium-NEXT ephemeris, and the Interplanetary
-Overlay Network implementation corroborate representative results.
+connected delay-tolerant networking paths spanning satellite,
+unmanned-aerial-vehicle, and terrestrial segments, with bundles
+replicated under an energy budget. The model assumes uncongested
+contacts, a fixed sampling cadence, one fixed copy count per update (or
+a skip), and one battery gating the copies. Under random
+schedule offsets and order-preserving delivery we derive residual-wait
+and peak-age laws and a composition rule whose two-copy gain arises only
+under route uncertainty. For a large battery we prove that the best
+fixed copy count is one of the two integers bracketing the energy
+harvested per period, including under independent route failures.
+Policies that vary the count can do better; without failures we bound
+their advantage. Monte Carlo simulation of the model checks the main
+analytical results. A Bundle Protocol simulator, satellite ephemeris, and
+a reference implementation corroborate some of them;
+validation in realistic multi-hop networks remains open.
 \end{abstract}
 
 \begin{keyword}
@@ -153,14 +175,14 @@ freshness different in a DTN is that staleness is set by the
 whose only backhaul is a polar LEO pass of about seven minutes every
 $96$ minutes (the Iridium-class schedule used throughout this paper):
 an update generated just after a pass closes is already $88$ minutes
-old when the next pass opens, so the age at the monitor peaks at roughly
-$1.5$\,h before every pass even though the pass itself delivers the
-update in seconds, and with one update per orbit the mean per-update
-peak is $2.3$\,h (worked example, Section~\ref{sec:policy}). On an
+old when the next pass opens, although the pass itself delivers it in
+seconds; with one update per orbit the mean per-update
+peak is $2.3$\,h (Supplementary Note~\SMpolicy{}). On an
 always-on link the same update would age by a queueing delay of well
 under a second. The freshness tools of persistent networks (rate
-control, preemption, retransmission) therefore have no purchase on the
-dominant term; the tools that do are DTN tools, and two effects follow.
+control, preemption, retransmission) act on queueing delay, not on the
+contact gap of a given route; the tools that act on the gap are DTN
+tools, and two effects follow.
 First, a bundle generated mid-gap must \emph{age in a buffer} until the
 next scheduled contact, so the freshness penalty is governed by a
 \emph{residual-wait} law set by the contact schedule. Second, the
@@ -180,12 +202,16 @@ constrained Markov decision process (MDP) formulation of Atasayar
 \emph{et al.}; and the space-DTN and contact-plan community optimizes
 delivery ratio under uncertain contacts without a freshness objective
 (Section~\ref{sec:related}). To our knowledge, none couples
-\emph{deterministically scheduled store--carry--forward gating},
-\emph{multi-copy replication}, and an \emph{energy constraint}. We close
-this gap with a tractable PAoI framework spanning the three segment
-types, an end-to-end composition rule with an explicit independence
-condition, and an energy--replication threshold that says when spending
-energy on extra copies buys freshness. The question is \emph{not}
+\emph{deterministically scheduled store-carry-forward gating},
+\emph{multi-copy replication}, and an \emph{energy constraint}. We
+address this combination within a deliberately restricted model (a
+fixed sampling cadence, one fixed copy degree per update, a single
+energy bottleneck, and uncongested contacts;
+Section~\ref{sec:model}). Within it we obtain a tractable PAoI framework
+spanning the three segment types, an end-to-end composition rule with an
+explicit independence condition, and an energy--replication threshold
+that says when spending energy on extra copies buys freshness. The
+question is \emph{not}
 whether replication improves freshness on scheduled paths: with no
 uncertainty, an oracle single-copy router ties replication
 (Remark~\ref{rem:uncertainty}). It is this: with deterministic
@@ -194,10 +220,10 @@ scheduling as the \emph{structure} and route-outcome \emph{uncertainty}
 gain, how many copies does a harvesting energy budget justify, and
 where should they be placed? We build on, rather than compete with,
 CGR and the Routing under Uncertain Contact Plans (RUCoP)
-lineage~\cite{rucop}. Throughout we work in the
-\emph{uncongested-contact} regime, in which contact volume is not
-binding and energy is (Section~\ref{sec:model}); the boundary of that
-regime is measured in Section~\ref{sec:sim}.
+lineage~\cite{rucop}. The paper is an analysis
+of this model, not a demonstration of a deployable solution. It does
+not treat the joint choice of sampling rate and copy degree, networks
+in which every relay manages its own battery, or congested contacts.
 
 Three questions organize the paper. \emph{RQ1:} what freshness laws does
 deterministic contact-plan gating induce on one segment and on a
@@ -214,45 +240,58 @@ five parts:
 \begin{itemize}
 \item \emph{Laws (RQ1).} A closed-form LEO residual-wait law and AoI/PAoI
 anchor, generalized to UAV and terrestrial segments by one
-alternating-renewal model that also yields an exact AoI/PAoI
-\emph{inversion} condition (Section~\ref{sec:r1}).
+alternating-renewal model that also yields an exact \emph{inversion}
+condition between the average age and its peak (Section~\ref{sec:r1}).
 \item \emph{Composition (RQ1).} An exact phase-mixing property under
 random schedule offsets, its measured fixed-plan approximation, and a
 $k{=}2$ PAoI composition theorem whose gain equals half the mean
 absolute difference of path latencies and is operative only under
 route-outcome uncertainty (Section~\ref{sec:r2},
 Remark~\ref{rem:uncertainty}).
-\item \emph{Threshold (RQ2).} An energy--replication threshold: the
-optimal degree is the conservative no-starvation degree
-$\lfloor\lambda_e P/e\rfloor$ or the skip-aware optimizer at the
-adjacent integer, capped at the number $K_{\max}$ of available copy
-routes; it is monotone in the harvest-to-contact rate and saturates once
-energy ceases to bind. It is derived for a large battery and the
-phase-agnostic gain profile, carried over to deterministically staggered
-fixed plans, extended to per-copy route success, and hardened by an
-exact work-conserving battery-queue firing fraction
+\item \emph{Threshold (RQ2).} An energy--replication threshold for
+policies that send every update with one fixed degree or skip it. With
+$\eta$ the energy harvested per contact period, measured in copies (the
+\emph{energy adequacy}), the best such degree is $\lfloor\eta\rfloor$ or
+$\lceil\eta\rceil$, capped at the number $K_{\max}$ of available copy
+routes; it is non-decreasing in $\eta$ and constant once energy ceases
+to bind. This is proved for a large battery when the copy phases are
+unknown (the phase-agnostic gain profile) or evenly staggered, and, for
+the phase-agnostic profile, also under independent per-copy route
+success (Proposition~\ref{prop:uncertain}); an exact battery-queue
+analysis gives the fraction of updates that can be sent
 (Sections~\ref{sec:r3}--\ref{sec:r3hard}).
 \item \emph{Policy and placement (RQ2).} A two-candidate degree rule on
-top of CGR routing that, within the fixed-cadence, all-or-nothing policy
-family, matched the exhaustive optimum at every energy level of the
-large-battery sweep and is the lower envelope of every fixed degree
-there; its failure regimes (batteries below a computable size,
-strongly persistent harvest) are reported, and comparisons with
-decision rules in the style of energy-aware CGR (E-CGR) and RUCoP are given for the instances tested
+top of CGR routing. It is the best \emph{fixed} degree of the
+large-battery model, which is not always the best policy. With lossless
+routes, every policy that chooses the degree without knowledge of the
+copy phases obeys a lower bound on the mean peak age
+(Proposition~\ref{prop:mixing}). In the large-battery limit the rule
+attains this bound at integer energy adequacy, where it is therefore
+optimal among all such policies, and exceeds it by up to about $9\%$
+between integers, where alternating between the same two candidate
+degrees approaches it. The rule's failure regimes (batteries
+below a computable size, strongly persistent harvest) are reported, an
+estimator-driven implementation is evaluated in the model, and
+reimplemented decision rules in the style of energy-aware CGR (E-CGR)
+and RUCoP are compared on one synthetic single-hop instance
 (Sections~\ref{sec:policy} and~\ref{sec:sim}). On real Iridium-NEXT
 ephemeris the route-set \emph{latency-diversity potential}, measured by
 the residual-min ratio $\E[R_{\min,2}]/\E[R_1]$, spans $0.41$--$0.95$
 with the pass-phase alignment of the satellite pair; because contact
 plans are known in advance, the alignment is computable at planning
 time and turns the independence assumption into a placement criterion.
-\item \emph{Validation (RQ3).} Every analytical claim is checked by
+\item \emph{Evidence (RQ3).} The main analytical results are checked by
 \emph{model-exact} Monte Carlo simulation (Tier~1, which simulates the
-stochastic model directly); representative claims are corroborated in a
-protocol-level CGR simulator (Tier~2), on real ephemeris, and in the
-Interplanetary Overlay Network (ION) reference implementation. Code,
-scenarios, seeds, and result data are public (Section~\ref{sec:sim});
-experiment identifiers (E1, E2, \dots) name the scripts of the public
-artifact.
+stochastic model directly and therefore verifies the derivations, not
+the realism of the model); a subset is corroborated on small plans in a
+protocol-level CGR simulator (Tier~2), on real ephemeris, and in the Interplanetary
+Overlay Network (ION) reference implementation. A table in
+Section~\ref{sec:sim} states, result by result, what is proved, what is
+established numerically, and what has been reproduced outside the
+model. Experiment identifiers (E1, E2, \dots) name the scripts of the
+public artifact (Data availability). A Supplementary Material file holds the proof details and
+experimental details that the text summarizes; the text cites it as
+Supplementary Notes 1--18 and Supplementary Tables 1--4.
 \end{itemize}
 
 % =====================================================================
@@ -284,7 +323,11 @@ updates over DTN relays lowers age under random intermittency, without
 an energy budget. The table thus supports one conclusion: the
 \emph{joint} setting of deterministic gating, a replication
 \emph{degree} priced by harvested energy, and a peak-age objective is
-unaddressed. The paragraphs below give the detail for each literature.
+unaddressed. Our treatment of that setting is in turn restricted
+(Section~\ref{sec:model}): it fixes the sampling cadence that Atasayar
+\emph{et al.} optimize, and it does not model the per-node energy state
+on which energy-aware contact-graph routing operates. The paragraphs
+below give the detail for each literature.
 
 \paragraph*{Age of Information: metric and foundations}
 The AoI metric was introduced by Kaul \emph{et al.}~\cite{kaul2012} to
@@ -317,7 +360,7 @@ general-$k$ numerics, and unreliable tandems with random \emph{server
 breakdown}~\cite{senthilkumar}. Both assume persistent service or
 memoryless failures, whereas a contact plan is deterministic and
 periodic and yields a different residual-wait law,
-Eq.~\eqref{eq:renewal}; memoryless breakdown is a single point on our
+\eqref{eq:renewal}; memoryless breakdown is a single point on our
 coefficient-of-variation axis.
 
 \paragraph*{AoI over unreliable and erasure channels}
@@ -328,10 +371,9 @@ probability under short-packet hybrid automatic repeat request
 access~\cite{chen2022}; Chiariotti \emph{et al.}~\cite{chiariotti} give
 average-AoI and PAoI-distribution bounds for multi-hop tandem
 connections (LEO-motivated in the companion preprint) with packet
-erasure and tributary traffic. All assume an \emph{always-on} server subject to random
-erasure. We differ in that the server is OFF for long \emph{scheduled}
-intervals during which bundles age in buffer, and we add replication and
-an energy budget; our tail and deadline analysis is in the spirit
+erasure and tributary traffic. All assume an \emph{always-on} server
+subject to random erasure, where ours is gated by \emph{schedule} and
+adds replication and an energy budget; our tail and deadline analysis is in the spirit
 of~\cite{devassy2019} but over scheduled gating.
 
 \paragraph*{Freshness under energy constraints}
@@ -343,8 +385,12 @@ harvested energy falls below demand~\cite{bacinoglu2018} (an anchor for our
 threshold), the general update-or-wait principle~\cite{sun2017}, and
 learning-based control under HARQ and sensing cost~\cite{ceran2019}.
 These all decide \emph{when} a single source transmits; none couples the energy
-budget to the \emph{replication degree} over scheduled multi-hop contacts,
-which is our central object.
+budget to the \emph{replication degree} over scheduled contacts,
+which is our central object. Conversely, we hold the sampling instants
+fixed and do not optimize when to transmit. Our results therefore
+complement this literature and do not subsume it: the general
+energy-aware freshness problem, in which sampling and replication share
+one budget, is not solved here.
 
 \paragraph*{DTN architecture, Bundle Protocol, and Contact Graph Routing}
 Our setting is the DTN architecture~\cite{fall2003,rfc4838} and its
@@ -354,7 +400,7 @@ ION~\cite{burleigh2007ion}. Scheduled connectivity is captured by
 contact-plan design~\cite{fraire2015cpd,madoery2016}, and CGR performs well
 across satellite constellations~\cite{fraire2017}. Routing under
 \emph{uncertain} contact plans is cast as a multiple-copy MDP in the
-RUCoP/CGR-UCoP family~\cite{rucop}, while CGR-ETO and overbooking
+RUCoP/CGR-UCoP family~\cite{rucop}, while CGR with earliest transmission opportunity (CGR-ETO) and overbooking
 management~\cite{bezirgiannidis} refine contact scheduling. Energy
 enters this lineage explicitly: E-CGR~\cite{ecgr} validates and confirms
 CGR routes against satellite battery and harvesting constraints, and
@@ -362,23 +408,23 @@ three-dimensional energy-harvesting-aware routing
 (3DEHR)~\cite{wang3dehr} routes around energy-poor nanosatellites via
 an energy-harvesting-aware potential field. These works optimize delivery
 ratio or delay, subject in the energy-aware variants to energy
-\emph{feasibility}, but none optimizes \emph{freshness}. Our
-contribution is the freshness-aware replication \emph{degree} under
-scheduled contacts, that is, how many copies an energy budget is worth
-in PAoI terms. We adopt the multi-copy, contact-plan framing so that our
-results compose with the CGR stack rather than replace it
-(Section~\ref{sec:policy}); Section~\ref{sec:sim} compares against
-E-CGR- and RUCoP-style decision rules reimplemented in our harness.
+\emph{feasibility}, but none optimizes \emph{freshness}. We supply the
+freshness-aware replication \emph{degree} and compose with the CGR stack
+rather than replace it (Section~\ref{sec:policy}).
+Section~\ref{sec:sim} compares against E-CGR- and RUCoP-style decision
+rules on one synthetic single-hop instance; 3DEHR is not implemented, and we make
+no multi-hop comparison with these protocols.
 
 \paragraph*{Replication and opportunistic routing}
 Copy-based DTN routing spans uncontrolled flooding~\cite{vahdat2000},
 bounded-copy Spray-and-Wait~\cite{spyropoulos2005}, and
 delivery-predictability forwarding~\cite{lindgren2003}. These fix or
 heuristically bound the copy count; we instead \emph{derive} the
-PAoI-optimal, energy-aware degree and its threshold; copy-count
+PAoI-optimal fixed degree under an energy budget, and its threshold,
+within the model of Section~\ref{sec:model}; copy-count
 heuristics designed for unknown contact opportunities are not natural
 baselines in a known-contact-plan setting, so our comparisons are
-against plan-aware alternatives (Section~\ref{sec:policy}).
+against plan-aware alternatives (Sections~\ref{sec:policy} and~\ref{sec:sim}).
 
 \paragraph*{Non-terrestrial networks and UAV mules}
 6G integrates non-terrestrial segments~\cite{azari2022,giordani2021} into
@@ -395,36 +441,19 @@ closest to us, AoI under intermittent satellite coverage and
 store-and-forward~\cite{ari},
 finite-horizon scheduling over intermittent LEO coverage~\cite{badia2025},
 and energy-harvesting sources feeding LEO constellations~\cite{delfani2025}.
-Concurrent work by Zhao \emph{et al.}~\cite{zhao2026aoi} couples LEO
-intermittent ON/OFF connectivity to an energy buffer via semi-Markov
-methods with probe-before-transmission control; unlike ours, it does
-not treat multi-copy bundle replication, contact-plan-aware route
-placement, or CGR. Closest in scope, Atasayar
-\emph{et al.}~\cite{atasayar2025} jointly
-optimize sampling and routing for nonlinear AoI over intermittent links
-with \emph{correlated} route delays and route-dependent energy costs,
-via a constrained semi-Markov decision process, the nearest prior
-junction of intermittency, routing, and energy. The key difference is
-structural: their links are \emph{stochastically} available and the
-decision is which single route to sample onto, whereas ours are
-\emph{deterministically scheduled} contact plans (yielding closed-form
-residual laws rather than an MDP), the control is the bundle
-\emph{replication degree} against a harvesting battery, and the result
-is realized in the BP/CGR stack. Most directly on the replication axis,
-Badia and Munari~\cite{badia2025globecom} show that
-spreading updates across DTN relays reduces AoI under intermittent
-connectivity, obtaining an averaging gain from copy diversity. That work,
-like~\cite{kam2016}, treats copy diversity under generic/random
-intermittency and is energy-agnostic. Our contribution is the
-complementary regime: \emph{deterministically scheduled} contacts (a
-duty-cycled contact plan, not random availability), a finite-battery
-copy-\emph{degree} control with the energy--replication threshold it
-induces, and a CGR realization. The gain is therefore characterized
-against a per-segment residual-wait law rather than an i.i.d.\
-availability model. None of these works combines deterministically
-scheduled gating on a heterogeneous multi-segment path, bundle
-replication, an energy budget, and a freshness objective, the four axes
-of Table~\ref{tab:positioning}.
+Of the works positioned at the start of this section, Zhao \emph{et
+al.}~\cite{zhao2026aoi} use semi-Markov methods with
+probe-before-transmission control. Atasayar \emph{et
+al.}~\cite{atasayar2025}, closest in scope, treat nonlinear AoI with
+\emph{correlated} route delays and route-dependent energy costs via a
+constrained semi-Markov decision process, where our
+\emph{deterministically scheduled} contact plans yield closed-form
+residual laws. Their formulation optimizes
+sampling jointly with routing, which ours does not. Badia and
+Munari~\cite{badia2025globecom}, like~\cite{kam2016}, obtain an
+averaging gain from copy diversity under an independent and identically
+distributed (i.i.d.) availability model, where ours is characterized
+against a per-segment residual-wait law.
 
 \begin{table}[t]
 \caption{Positioning against the closest prior art.}
@@ -530,13 +559,13 @@ Badia \cite{badia2025globecom}   & rand.\ & \checkmark & --- & AoI \\
   \draw[->,thin] (\x,-0.5)--(\x,-1.15);
 }
 \node[lbl,font=\scriptsize] at (7.5,-1.78)
-  {battery $b_s$, harvest $\lambda_e$, per-copy cost $e$:\ \ $I^{\mathrm{eff}}_s=I_s\cdot\mathbb{1}\{b_s\ge e\}$};
+  {battery $b_s$, harvest $\lambda_e$, per-copy cost $e$:\ \ $I^{\mathrm{eff}}_s=I_s\cdot\ind\{b_s\ge e\}$};
 
 % --- replication note (centred on the chain midpoint x=7.5) ---
 \node[lbl,font=\scriptsize,align=center] at (7.5,-2.5)
-  {\emph{Replication:} $k$ copies over diverse contacts (independent-offset or staggered; \S\ref{sec:r3}) (seg~3 shows
-   $k{=}2$);\ end-to-end latency $Y=\sum_s D_s$, delivered age
-   $Y_{\min}=\min_k Y^{(k)}$.};
+  {\emph{Replication:} $k$ copies over diverse contacts (independent-offset or staggered, Sec.~\ref{sec:r3}; seg~3 shows
+   $k{=}2$);\ end-to-end latency $Y=\sum_s D_s$, delivered latency
+   $Y_{\min}=\min_{i\le k} Y^{(i)}$.};
 
 % --- AoI sawtooth inset at the monitor ---
 \begin{scope}[shift={(14.9,1.5)},scale=0.6]
@@ -551,23 +580,14 @@ Badia \cite{badia2025globecom}   & rand.\ & \checkmark & --- & AoI \\
 \end{tikzpicture}}
 \caption{System model. A status source (ground sensor) reaches the
 monitor (ground gateway) over an ordered chain of \emph{scheduled,
-intermittently available} segments (terrestrial opportunistic, UAV
-mule, LEO relay), each a store-carry-forward server, in which bundles
-wait in a buffer, that is ON only during contact windows. The color-coded
-per-segment ON/OFF pattern differs by segment type (high-variance renewal,
-semi-periodic with jitter, deterministic periodic), so a bundle generated
-mid-gap ages for a residual wait $R_s$ before a service+propagation
-$T_s$, giving increment $D_s=R_s+T_s$ and end-to-end latency
-$Y=\sum_s D_s$. Bundles are \emph{replicated} over $k$ \emph{diverse}
-contacts, either with independent offsets or deterministically
-staggered; Section~\ref{sec:r3} treats the two regimes separately
-(independent offsets give independent residuals, staggered fixed plans
-give negatively dependent ones, and distinct router next-hops guarantee
-neither). Segment~3 illustrates $k{=}2$ with
-copies $Y^{(1)},Y^{(2)}$ and delivered age $Y_{\min}=\min_k Y^{(k)}$. A
-finite energy-harvesting battery at each relay gates its usable contacts,
-$I^{\mathrm{eff}}_s=I_s\cdot\mathbb{1}\{b_s\ge e\}$.
-The monitor tracks the Age of Information $\Delta(t)$ and its peak (PAoI).}
+intermittently available} store-carry-forward segments (terrestrial
+opportunistic, UAV mule, LEO relay), each ON only during its contact
+windows; the strips show the three contact models. Segment~3
+illustrates replication with $k{=}2$. A finite energy-harvesting battery
+gates a node's usable contacts; the figure draws one
+at each relay, whereas the threshold analysis of
+Sections~\ref{sec:r3}--\ref{sec:policy} assumes a single such battery
+on the path.}
 \label{fig:model}
 \end{figure*}
 
@@ -575,20 +595,16 @@ A status source delivers updates to a remote monitor over an ordered
 chain of $S$ store-carry-forward segments, indexed $s=1,\dots,S$. In the
 canonical instance (Fig.~\ref{fig:model}), a ground sensor (the
 source) reaches a ground gateway (the monitor) through a UAV mule and a
-LEO relay, so the path is ground
-sensor~$\to$~UAV~$\to$~LEO~$\to$~ground gateway. Each segment is a server
+LEO relay. Each segment is a server
 whose availability is dictated by a contact schedule rather than being
 continuous. Table~\ref{tab:notation} collects the notation.
 
 \paragraph*{Per-segment contact abstraction}
-\begin{itemize}
-\item \emph{LEO}: deterministic periodic ON/OFF, window $W_s$ once per
-period $P_s$ (Section~\ref{sec:r1});
-\item \emph{UAV}: semi-periodic / jittered renewal ON/OFF (reduces to
-the LEO case as jitter $\to 0$; genuinely Markov-modulated schedules,
-with correlated successive gaps, are an extension);
-\item \emph{Terrestrial}: stochastic renewal ON/OFF.
-\end{itemize}
+\emph{LEO}: deterministic periodic ON/OFF, window $W_s$ once per
+period $P_s$ (Section~\ref{sec:r1}). \emph{UAV}: semi-periodic,
+jittered-renewal ON/OFF (reduces to the LEO case as jitter $\to 0$;
+genuinely Markov-modulated schedules, with correlated successive gaps,
+are an extension). \emph{Terrestrial}: stochastic renewal ON/OFF.
 
 \paragraph*{Quantities and the freshness metrics}
 $\AoI(t)=t-g^{\star}(t)$ is the AoI at the monitor, where $g^{\star}(t)$
@@ -616,7 +632,8 @@ and per-update coincide. The identity presumes that deliveries
 \emph{preserve generation order}: if a newer update overtakes an older
 one, the older delivery arrives stale and resets nothing. Order
 preservation is guaranteed when the latency spread is bounded by the
-firing interval, $Y_{\max}-Y_{\min}\le Z_{\min}$, which is checkable
+firing interval, $\sup Y-\inf Y\le\inf Z$ (the extremes of the
+single-update latency $Y$ and of the firing interval), which is checkable
 from the plan for lattice-supported $Z$ and bounded $Y$; on long
 multi-segment paths $\sum_s G_s$ can exceed the firing interval, and the
 condition then binds. When order preservation fails, $\PAoIper$ must be
@@ -643,11 +660,8 @@ lumped (near-deterministic) service plus propagation, and the end-to-end
 latency is $Y=\sum_{s=1}^S D_s$; with replication degree $k$ the delivered
 latency is $\Ymin=\min(Y^{(1)},\dots,Y^{(k)})$. Throughout,
 ``closed-form'' means an explicit expression under the assumptions
-stated with the result: random schedule offsets
-(Section~\ref{sec:r2}), order-preserving deliveries, and, for the
-threshold's fluid form, a large battery. Each result names the
-assumption that carries its form. Table~\ref{tab:assumptions} lists
-these assumptions with the consequence of violating each.
+stated with the result; Table~\ref{tab:assumptions} lists them with
+the consequence of violating each.
 
 \paragraph*{Traffic model: fixed sampling cadence (modeling choice)}
 Under paced generation the source emits one update per firing epoch,
@@ -655,7 +669,7 @@ and throughout Sections~\ref{sec:r3}--\ref{sec:policy} the firing epochs
 recur once per contact period $P$ of the gating bottleneck (so
 $\E[Z]=P$ when every epoch fires). The \emph{sampling cadence is held
 fixed and the energy budget is spent on copies only}. This is a
-deliberate modeling choice, and we state what it covers. (i)
+deliberate modeling choice. (i)
 \emph{Application-paced sampling:} the instant at which an update
 exists is set by the application (a measurement cycle, an event
 report), not by the transport, so the source can neither defer
@@ -667,31 +681,29 @@ the only lever is the number of distinct contacts the update rides,
 i.e.\ the copy degree. (iii) The per-update peak $\PAoIper=Z+\Ymin$
 separates the two levers exactly: the cadence $Z$ is the sampling
 decision and the delivered latency $\Ymin$ the copy decision, so fixing
-$Z$ isolates the question this paper asks. The choice also excludes a
-case, which we concede: a source that can sample at will, and whose
+$Z$ isolates the question this paper asks. The choice excludes one
+case: a source that can sample at will, and whose
 routes diverge at the source, does at least as well by placing a
 \emph{fresh} sample on each route at that route's own contact as by
 copying one sample, at the same energy. That is the generate-at-will
 regime of Section~\ref{sec:r1} applied to the union of the routes'
 schedules, and replication in our sense then has nothing to add at the
-source. A joint allocation of one budget between sampling rate and copy
-degree is a natural generalization that we do not treat;
-Proposition~\ref{prop:uncertain} shows how replication nevertheless acts
-on the realized inter-\emph{delivery} cadence once route outcomes are
-uncertain.
+source. The joint allocation of one budget between sampling rate and copy
+degree is the general energy-aware freshness problem. We do not treat
+it, and the results of this paper are statements about replication at a
+given sampling cadence, not solutions of that problem.
 
 The firing epoch is \emph{exogenous to the plan}: its phase relative to
 each route's schedule is set by the application, not chosen by the
 source, and is modeled as uniformly distributed. The degree set-point
 is computed without conditioning on it, although per-bundle placement
-may use it (Section~\ref{sec:policy}). The even-stagger profile and the
+may use it (Section~\ref{sec:policy}). Of the quantities defined in
+Section~\ref{sec:r3}, the even-stagger profile and the
 tail of Corollary~\ref{cor:tail} are averages over that phase on the
 stated plan. The phase-agnostic profile $g_k$ is in addition an average
 over route offsets; on one fixed plan it is a time average only when
-the route periods are pairwise incommensurate (plan model~(i) of
-Section~\ref{sec:r3}), and on a co-period plan the realized value is the
-plan's joint-survival integral \eqref{eq:rminjoint}, which can lie
-anywhere on the phase ladder \eqref{eq:ladder}.
+the cadence and the route periods admit no integer relation (plan
+model~(i) of Section~\ref{sec:r3}).
 
 \paragraph*{Uncongested-contact regime (scope)}
 Throughout, a contact is usable the instant it opens and $T_s$ absorbs
@@ -729,7 +741,7 @@ of extra copies re-enter. Section~\ref{sec:sim} measures the boundary.
 \fill[cpk] (2.62,1.72) circle (0.055);
 \fill[cpk] (6.62,1.83) circle (0.055);
 \node[note,cpk,anchor=north west,align=left] at (0.02,2.68)
-  {\textbf{per-outage peak}\\(reported)};
+  {\textbf{outage peak}\\(reported)};
 \draw[-{Latex[length=1.4mm]},cpk] (1.60,2.28) -- (2.55,1.79);
 % micro peaks annotated below the axis (keeps the curve clear)
 \fill[cmicro] (2.95,0.43) circle (0.045);
@@ -739,21 +751,19 @@ of extra copies re-enter. Section~\ref{sec:sim} measures the boundary.
   {intra-burst micro-peaks\\(counted by per-reset PAoI)};
 \end{tikzpicture}
 \caption{The peak-age taxonomy. A contact window delivers a back-to-back
-burst of distinct updates; each fresher delivery resets the age. The
-textbook \emph{per-reset} $\PAoI$ also averages the small intra-burst
-peaks, deflating the mean; the \emph{outage peak} $\OPAoI$ keeps only
-the burst maximum, the conservative cycle-level statistic (within
+burst of distinct updates. The \emph{per-reset} $\PAoI$ averages every
+peak, including the small intra-burst ones; the \emph{outage peak}
+$\OPAoI$ keeps only the burst maximum (within
 each cycle it dominates every intra-burst peak; with variable burst
-sizes the two \emph{averages} need not order). Under paced
-generation (one update per firing epoch) each update yields one reset
-and the per-update peak $\PAoIper=Z+\Ymin$ applies; the three coincide
-when each contact delivers exactly one update.}
+sizes the two \emph{averages} need not order). The three metrics
+coincide when each contact delivers exactly one update.}
 \label{fig:metric}
 \end{figure}
 
 \paragraph*{Energy coupling}
 Segment $s$ has a battery level $b_s(t)$, a harvest rate
-$\lambda_{e,s}$, and a per-copy energy cost $e$. Its effective
+$\lambda_e$, and a per-copy energy cost $e$. With
+$I_s(t)\in\{0,1\}$ its contact (ON/OFF) indicator, its effective
 availability is $I^{\mathrm{eff}}_s(t)=I_s(t)\cdot
 \ind\{b_s(t)\ge e\}$: energy scarcity thins contacts (stretches the
 residual wait) and replication draws the battery down faster (starving
@@ -763,12 +773,15 @@ model admits a battery per segment, the threshold analysis of
 Sections~\ref{sec:r3}--\ref{sec:r3hard} adopts a \emph{single
 energy-bottleneck abstraction}: one battery, at the source or the
 tightest node, gates copy launches at a constant per-copy cost $e$; this
-is the binding constraint in our scenarios. Route-dependent costs and
-interacting per-relay batteries are an extension we do not claim
-(Section~\ref{sec:sim} gates energy at the source accordingly).
+is the binding constraint in our scenarios. Route-dependent costs are
+not covered, and a multi-hop DTN in
+which every relay manages its own battery is outside the threshold
+analysis, and no experiment in this paper applies the replication
+policy to one (Section~\ref{sec:sim} gates energy at the source
+accordingly).
 
 \paragraph*{Reference scenarios}
-Three instances recur in the validation (Section~\ref{sec:sim}) and
+Three instances recur in the experiments (Section~\ref{sec:sim}) and
 are fixed here. \emph{S1, single LEO segment:} Iridium-class period
 $P{=}5736$\,s, window $W{=}430$\,s ($\delta{=}0.075$), $T_s{=}10$\,s;
 normalized Tier-1 sweeps use $P{=}1$ with $\delta\in\{0.10,0.15\}$.
@@ -777,7 +790,7 @@ three bent-pipe relay routes. In the atomic and unified experiments
 three relays share the S1 schedule with phases staggered by $P/3$; in
 the two-relay experiment of Section~\ref{sec:sim} the relays have
 incommensurate pass periods ($5736$\,s and $4500$\,s, windows $430$\,s
-and $338$\,s). Relays fail and recover independently with exponential
+and $338$\,s). In the faulted experiments, relays fail and recover independently with exponential
 holding times of mean $8000$\,s (up) and $4000$\,s (down), so each is
 down $1/3$ of the time; a fault is \emph{stall-type}: a down relay does
 not forward, and no bundle is destroyed. A single source battery gates
@@ -791,13 +804,13 @@ coefficient of variation $\mathrm{CV}{=}1.3$), a UAV segment periodic with Gauss
 ($P{=}1800$\,s, $W{=}180$\,s, jitter standard deviation $240$\,s), the
 S1 LEO segment, and one update every $\GEN{=}400$\,s.
 
-\begin{remark}[Report both metrics]
-Exact average AoI in tandems is closed-form only to two--three hops,
+\paragraph*{Peak and average}
+Exact average AoI in tandems is available in closed form only for two
+or three hops,
 while the peak metrics remain reachable; and under intermittency
 $\OPAoI$ can fall \emph{below} time-average AoI
 (Remark~\ref{rem:inversion}), so we report peak and average
 throughout.
-\end{remark}
 
 \begin{table}[t]
 \caption{Notation.}
@@ -814,7 +827,7 @@ $U$ & arrival phase (Sec.~\ref{sec:r1}); ON duration (Sec.~\ref{sec:renewal}) \\
 $V,\,C$ & OFF gap, renewal cycle $C=U+V$ (Sec.~\ref{sec:renewal}) \\
 $R_s,\,T_s$ & residual wait; service$+$propagation at segment $s$ \\
 $D_s,\,Y$ & increment $R_s{+}T_s$; end-to-end latency $\sum_s D_s$ \\
-$k,\,\Ymin$ & replication degree; delivered latency $\min_k Y^{(k)}$ \\
+$k,\,\Ymin$ & replication degree; delivered latency $\min_{i\le k} Y^{(i)}$ \\
 $Z,\,\AoI$ & inter-firing interval; age at the monitor \\
 $\OPAoI,\,\PAoIper$ & outage-peak age; per-update peak age \\
 $b_s,\,B,\,e$ & battery level, capacity, per-copy energy cost \\
@@ -830,16 +843,25 @@ $K_{\max}$ & candidate copy routes / contact opportunities \\
 \caption{Modeling assumptions and their failure modes.}
 \label{tab:assumptions}
 \centering
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{p{2.5cm}p{1.1cm}p{3.3cm}}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\columnwidth}>{\raggedright\arraybackslash}p{0.21\columnwidth}>{\raggedright\arraybackslash}p{0.42\columnwidth}}
 \hline
 Assumption & Where & If violated \\
 \hline
-Decorrelated contacts per copy & Results 2--3 & same-bottleneck copies: gain $\to 0$ \\
+Independent contacts per copy & Results 2--3 & same-bottleneck copies: gain $\to 0$ \\
 Random offsets / spread-out delays & Sec.~\ref{sec:r2}, Rem.~\ref{rem:fixedmix} & commensurate or lattice: locking \\
-$k\le 2$ closed form & Result 2 & general $k$ via $\int(1-F_Y)^k$ (numerical) \\
-Generate-at-will & Result 1 & finite $\lambda$: $+1/\lambda$ floor (Sec.~\ref{sec:renewal}) \\
+$k\le 2$ closed form & Result 2 & general $k$ via $\int[1-F_Y(y)]^k dy$ (numerical) \\
+Generate-at-will & Result 1 ($\OPAoI$) & paced source: $\PAoIper$ adds the cadence $\E[Z]$ (Sec.~\ref{sec:model}) \\
 Large battery & Result 3 (fluid $\peff$) & finite $B$: $\peff\le\min(1,\eta/k)$; below $B^{\dagger}(\eta)$ (Sec.~\ref{sec:policy}) the optimum is lower \\
+Fixed sampling cadence & Result 3, Sec.~\ref{sec:policy} & sampling at will: a fresh sample per route replaces copies \\
+One fixed degree, all-or-nothing & Result 3, Sec.~\ref{sec:policy} & varying the degree does better between integer values of $\eta$ (Prop.~\ref{prop:mixing}) \\
+Short-memory harvest & Result 3, Sec.~\ref{sec:policy} & persistent harvest: optimum below the rule (Fig.~\ref{fig:e15}) \\
+Independent per-copy success & Prop.~\ref{prop:uncertain} & correlated faults: simulated only (Sec.~\ref{sec:sim}) \\
+Order-preserving deliveries & $\PAoIper$ identity & count only freshness-resetting deliveries \\
+Single energy bottleneck & Result 3 & per-relay batteries: not modeled \\
+Uncongested contacts & all results & step failure at contact capacity (Sec.~\ref{sec:sim}) \\
 \hline
 \end{tabular}
 \end{table}
@@ -902,14 +924,11 @@ $(0,G]$; $\Prob(R>r)=(G-r)/P$ on $[0,G]$, $R_{\max}=G$.
 \draw[dotted,black!55] (-0.35,0.18)--(7.95,0.18);
 \node[font=\scriptsize,anchor=west,inner sep=1pt] at (-0.32,0.34){$T_s$};
 \end{tikzpicture}
-\caption{Result~1 parameters. \emph{Top:} the LEO segment is ON for a
-window $W$ once per period $P$ (silent gap $G{=}P{-}W$, duty cycle
-$\delta{=}W/P$); a bundle generated at arrival phase $U$ in the gap waits
-a residual $R{=}P{-}U$ for the next window. \emph{Bottom:} the resulting
-age $\Delta(t)$ is pinned near the service+propagation floor $T_s$ during
-a window and ramps over the gap, peaking at $\OPAoI{=}T_s{+}G$; the
-time-average is $\overline{\Delta}{=}T_s{+}(P{-}W)^2/2P$
-(Theorem~\ref{thm:r1}).}
+\caption{Result~1 parameters. \emph{Top:} the LEO schedule and the
+residual wait $R{=}P{-}U$ of a bundle generated at phase $U$ in the gap.
+\emph{Bottom:} the resulting age, pinned near $T_s$ during a window and
+ramping over the gap to $\OPAoI{=}T_s{+}G$; the dash-dotted line is the
+time average (Theorem~\ref{thm:r1}).}
 \label{fig:r1def}
 \end{figure}
 
@@ -922,9 +941,7 @@ With service$+$propagation $T_s$,
 \OPAoI_{\mathrm{LEO}}=T_s+P(1-\delta).
 \end{align}
 \end{theorem}
-The law itself is classical residual-life theory, stated as the anchor
-on which the DTN-specific structure builds. Note the provisioning
-consequence: sparse contacts hurt the mean age \emph{quadratically} in
+Note the provisioning consequence: sparse contacts hurt the mean age \emph{quadratically} in
 $(1-\delta)$ but the peak only \emph{linearly}, so mean- and
 peak-optimal contact provisioning differ. Fig.~\ref{fig:r1} checks both
 forms against simulation (E1--E2); the fitted exponents of $(1-\delta)$
@@ -937,8 +954,8 @@ If each window is usable with probability $\peff$ (battery $\ge e$),
 i.i.d.\ across periods, the usable schedule is again alternating-renewal
 with OFF gap $V'=(J{-}1)P+G$, $J\sim\mathrm{Geom}(\peff)$, so every
 closed form extends through the renewal law of
-Section~\ref{sec:renewal} with $V\to V'$; in particular the exact
-thinned residual is
+Section~\ref{sec:renewal} with $V\to V'$; in particular, under
+i.i.d.\ thinning the residual is
 \begin{equation}\label{eq:thin}
 \E[R_{\mathrm{eff}}]=
 \underbrace{\frac{(P-W)^2}{2P}}_{\text{contact gating}}
@@ -956,20 +973,16 @@ We caution that this is a \emph{thinning}, not a rescaling: the
 shorthand $\dutyeff=\delta\peff$ preserves only the long-run usable-ON
 fraction, and substituting $\delta\mapsto\delta\peff$ into the
 Theorem~\ref{thm:r1} forms does \emph{not} reproduce
-\eqref{eq:thin}. Skipped windows cluster the silence into whole
-periods, which the residual's second-moment dependence
-($\E[V'^2]/2\E[C']$) captures and a duty-cycle rescaling does not. The
-i.i.d.\ premise itself is a mean-field approximation, because a finite
-battery correlates consecutive windows; Section~\ref{sec:r3hard} makes
-this precise.
+\eqref{eq:thin}. The
+i.i.d.\ premise itself is a mean-field approximation when the thinning
+is battery-driven, at any battery size (Section~\ref{sec:r3hard}).
 
 % =====================================================================
 \subsection{Renewal Generalization: UAV and Terrestrial
 Segments}\label{sec:renewal}
-Real UAV and terrestrial links are not perfectly periodic: a UAV mule
-revisits the sensor field on a jittered patrol, and opportunistic
-terrestrial contacts appear at random. One \emph{alternating-renewal}
-model captures all three segment types, with the deterministic LEO
+One \emph{alternating-renewal}
+model captures all three segment types of Section~\ref{sec:model}, with
+the deterministic LEO
 schedule as a special case, by letting each contact cycle be an ON
 period of duration $U$ (the window) followed by an OFF gap of duration
 $V$ (mean $G$, the dark interval before the next contact), where $U$ and
@@ -983,8 +996,7 @@ paradox, a stationary arrival sees
 \end{aligned}
 \end{equation}
 Deterministic $V$ recovers Theorem~\ref{thm:r1} (LEO); a low-variance $V$
-models UAV semi-periodic jitter (and tends to LEO as the jitter
-vanishes); exponential $V$ gives the two-state continuous-time Markov
+models UAV semi-periodic jitter; exponential $V$ gives the two-state continuous-time Markov
 chain of an unreliable server, here a special case rather than the
 contribution; and high-variance or heavy-tailed $V$ models opportunistic
 terrestrial contacts. The identities \eqref{eq:renewal}
@@ -993,17 +1005,15 @@ inversion), not independence of successive cycles, so they also cover
 the jittered-periodic UAV schedule of scenario S3, whose successive gaps
 share a jitter term.
 
-\begin{remark}[AoI/PAoI inversion]\label{rem:inversion}
+\begin{remark}[AoI/OPAoI inversion]\label{rem:inversion}
 Mean $\OPAoI$ depends only on $\E[V]$ while mean AoI grows with the gap
 variance, so
-$\E[\OPAoI]<\overline{\AoI}\iff \E[V^2]>2\E[C]\E[V]$. Writing
-$C=U+V$, this is exactly
+$\E[\OPAoI]<\overline{\AoI}\iff \E[V^2]>2\E[C]\E[V]$. With
+$\E[C]=\E[U]+\E[V]$ this reads
+$\operatorname{Var}V+\E[V]^2>2\E[V]^2+2\E[U]\E[V]$, that is,
 \begin{equation}\label{eq:invcond}
 \mathrm{CV}^2(V)>1+\frac{2\,\E[U]}{\E[V]},
 \end{equation}
-(the algebra: $\E[V^2]>2\E[C]\E[V]$ with $\E[C]=\E[U]+\E[V]$ reads
-$\operatorname{Var}V+\E[V]^2>2\E[V]^2+2\E[U]\E[V]$, i.e.\
-$\operatorname{Var}V/\E[V]^2>1+2\E[U]/\E[V]$),
 which reduces to the familiar $\mathrm{CV}^2(V)>1$ only in the sparse-duty
 limit $\delta\to0$ ($\E[U]/\E[V]\to0$); for the plotted parameters
 ($\E[U]/\E[V]=1/9$) the threshold is $\mathrm{CV}^2\approx1.22$, i.e.\
@@ -1024,17 +1034,16 @@ Composing segments needs care. The residual wait $R_s$ a bundle incurs at
 segment $s$ depends on \emph{when} it reaches that segment relative to the
 segment's own schedule, that is, on its arrival phase, which is itself
 displaced by all the upstream delays. Writing the phase as
-$\Phi_s=\bigl(g+\sum_{j<s}D_j\bigr)\bmod P_s$ (generation time $g$ plus the
-accumulated increments, reduced modulo the segment period $P_s$), $R_s$ is
+$\Phi_s=\bigl(t_0+\sum_{j<s}D_j\bigr)\bmod P_s$ with $t_0$ the
+generation time, $R_s$ is
 therefore not automatically independent of the upstream increments
-$\{D_j\}_{j<s}$, and the per-segment delays cannot simply be added. The
-next paragraph gives the condition under which they can.
+$\{D_j\}_{j<s}$, and the per-segment delays cannot simply be added.
 
 \paragraph*{Random-offset ensemble: exact phase mixing}
 Let each segment's schedule carry an offset
 $\Theta_s\sim\mathrm{Unif}[0,P_s)$, independent across segments and of
 the generation process (the \emph{random-offset ensemble}). Then
-$\Phi_s=(g+\sum_{j<s}D_j-\Theta_s)\bmod P_s$, and conditioning on the
+$\Phi_s=(t_0+\sum_{j<s}D_j-\Theta_s)\bmod P_s$, and conditioning on the
 generation time and all upstream increments, the wrap of the independent
 uniform $\Theta_s$ is uniform on $[0,P_s)$ and independent of the
 conditioning variables and of the other $\Theta_j$ (translation
@@ -1042,62 +1051,36 @@ invariance of the uniform law on the circle). Hence the phases
 $\{\Phi_s\}$ are exactly uniform and mutually independent, $\{D_s\}$ are
 independent, the aged-update correction vanishes, and
 $f_Y=f_{D_1}\ast\cdots\ast f_{D_S}$. We call this the
-\emph{random-offset mixing property}; it is the exact statement, and the
-fixed-plan case below is an approximation to it.
+\emph{random-offset mixing property}; it is the exact statement, which
+the fixed-plan case below approximates.
 
 \begin{remark}[Fixed plans: two asymptotic mechanisms, one
 approximation]\label{rem:fixedmix}
 For one \emph{fixed} plan (deterministic offsets), uniformity and
-independence are not automatic. They arise in two limits.
-
-(a)~\emph{Horizon limit (Weyl).} Under paced generation at spacing
-$\GEN$ with $\GEN/P_1$ irrational, the \emph{first-segment} phase
-sequence $n\,\GEN\bmod P_1$ equidistributes as the number of updates
-grows. This is rigorous, and it justifies the uniform-arrival marginal
-on the entry segment of a fixed plan. The error is quantifiable: for a
-phase statistic $f$ of bounded total variation $\mathrm{TV}(f)$,
-Koksma's inequality gives
-$|N^{-1}\sum_{n\le N}f(\Phi_n)-\int f|\le \mathrm{TV}(f)\,D_N^{*}$, where
-the star discrepancy $D_N^{*}$ of $\{n\,\GEN/P_1\}$ is
-$O(N^{-1}\log N)$ when $\GEN/P_1$ has bounded partial
-quotients~\cite{kuipers1974}. For the residual, $\mathrm{TV}(f)=2G$ (a
-jump of $G$ and a ramp of $G$), so the finite-horizon bias of $\E[R]$
-on the entry segment is $O(G\log N/N)$. Mechanism (a) stops there. A
-\emph{downstream} phase is not linear in $n$: it is the generation
-epoch pushed through the composed store-carry-forward map, whose
-increments depend on the upstream schedules, and equidistribution of
-the generation phases does not by itself make the downstream residuals
-independent. We do not prove measure preservation for the composed
-contact map.
-
-(b)~\emph{Convolution limit (spread-out delays).} If the upstream sum
-$\Sigma=\sum_{j<s}D_j$ consists of $\ell$ independent increments whose
-characteristic functions are bounded away from one in modulus at the
-frequencies $2\pi n/P_s$, $n\ne0$ (as for increments with a spread-out,
-non-lattice component), then $|\E\,e^{2\pi i n\Sigma/P_s}|\to0$ as
-$\ell\to\infty$ for all $n\ne0$, so the wrapped phase of a single update tends to uniform with
-hop depth. This gives the uniform \emph{marginal} at segment $s$. The
-independence of the increments is an assumption that jittered or
-renewal segments supply and purely deterministic ones do not, and
-mutual independence across segments is again measured. Large dispersion
-\emph{alone} is not sufficient: a lattice-valued sum concentrated on
-multiples of $P_s$ has arbitrarily large variance yet a degenerate
-wrapped phase.
-
-At any finite horizon and hop count the fixed-plan use of the uniform
-law is therefore an \emph{engineering approximation}, whose accuracy we
-measure rather than assume. In the fixed-plan simulations the
-Kolmogorov--Smirnov (KS) distance of the phases to uniform is $0.001$
-($2\times10^{5}$ phases per seed, for which an i.i.d.\ uniform sample
-has a $5\%$ critical value of $0.003$; the commensurate control gives
-$0.89$). The per-seed composition error on the heterogeneous chain is
-at most $5.9\%$. As a cautionary bound, real Iridium pairs whose passes
-are near-commensurate, so that mechanism (a) fails, show residual
-correlations from $-0.51$ to $+0.88$ (Section~\ref{sec:sim}). The named
-failure modes are (a$'$) commensurate periods, such as a UAV
-synchronized to one specific LEO pass, and (b$'$) lattice-concentrated
-upstream delays (Fig.~\ref{fig:mixing}). The random-offset mixing
-property remains the exact statement.
+independence are not automatic. They arise in two limits, stated in
+full in Supplementary Note~\SMmixing{}. (a)~\emph{Horizon limit
+(Weyl):} under paced generation at spacing $\GEN$ with $\GEN/P_1$
+irrational, the first-segment phases $n\,\GEN\bmod P_1$ equidistribute
+as the number $N$ of updates grows, with a finite-horizon bias of
+$\E[R]$ of order $G\log N/N$ when $\GEN/P_1$ has bounded partial
+quotients (Koksma's inequality~\cite{kuipers1974}); this does not by
+itself make the downstream residuals independent.
+(b)~\emph{Convolution limit:} if the upstream delay is a sum of
+independent increments with a spread-out, non-lattice component, the
+wrapped phase of a single update tends to uniform with hop depth. Large
+dispersion \emph{alone} is not sufficient: a lattice-valued sum
+concentrated on multiples of $P_s$ has arbitrarily large variance yet a
+degenerate wrapped phase. At any finite horizon and hop count the
+fixed-plan use of the uniform law is therefore an \emph{engineering
+approximation}, whose accuracy we measure rather than assume. In the
+fixed-plan simulations the Kolmogorov--Smirnov (KS) distance of the
+phases to uniform is $0.001$ (commensurate control: $0.89$);
+Section~\ref{sec:sim} reports the composition error on the
+heterogeneous chain and the residual correlations of real Iridium
+pairs. The named
+failure modes are commensurate periods, such as a UAV synchronized to
+one specific LEO pass, and lattice-concentrated upstream delays
+(Fig.~\ref{fig:mixing}).
 \end{remark}
 
 \begin{figure}[t]
@@ -1109,7 +1092,7 @@ property remains the exact statement.
 \foreach \i in {0,...,13}{
   \fill[cmix] ({0.95*cos(137.5*\i)},{0.95*sin(137.5*\i)}) circle (0.055);}
 \node[font=\scriptsize,align=center,cmix!80!black] at (0,-1.5)
-  {incommensurate / spread-out:\\approximate mixing\\(validate on the plan)};
+  {incommensurate / spread-out:\\approximate mixing\\(check on the plan)};
 % ---- right wheel: commensurate -> locked phases ----
 \begin{scope}[shift={(4.3,0)}]
 \draw[thick,clock!40] (0,0) circle (0.95);
@@ -1118,43 +1101,43 @@ property remains the exact statement.
 \foreach \a in {216,220,224,218,222,214}{
   \fill[clock] ({0.95*cos(\a)},{0.95*sin(\a)}) circle (0.055);}
 \node[font=\scriptsize,align=center,clock!85!black] at (0,-1.5)
-  {commensurate ($P_2{=}2P_1$):\\phases lock in clusters\\$\Rightarrow$ correction revives};
+  {commensurate ($P_2{=}2P_1$):\\phases lock in clusters\\$\Rightarrow$ residuals correlate};
 \end{scope}
 % phase annotation raised clear of both wheels; arrows start below it
 \node[font=\scriptsize,align=center,anchor=south] at (2.15,1.62)
-  {$\Phi_s=\bigl(g+\textstyle\sum_{j<s}D_j\bigr)\bmod P_s$};
+  {$\Phi_s=\bigl(t_0+\textstyle\sum_{j<s}D_j\bigr)\bmod P_s$};
 \draw[-{Latex[length=1.5mm]},black!55] (1.45,1.52) -- (0.70,1.10);
 \draw[-{Latex[length=1.5mm]},black!55] (2.85,1.52) -- (3.60,1.10);
 \end{tikzpicture}
-\caption{Phase mixing (random-offset property of
-Section~\ref{sec:r2}, Remark~\ref{rem:fixedmix}). The arrival phase at
-segment $s$ lives on a circle of circumference $P_s$. Under random
-schedule offsets the wrapped phase is exactly uniform and independent
-of the upstream increments; for a fixed plan with spread-out
-(non-lattice) upstream delays and incommensurate periods the same
-decoupling holds \emph{approximately} (left), and latencies compose by
-convolution. Commensurate periods lock the phase into clusters (right):
-the failure mode of a UAV synchronized to one specific LEO pass.}
+\caption{Phase mixing (Section~\ref{sec:r2},
+Remark~\ref{rem:fixedmix}). The arrival phase at
+segment $s$ lives on a circle of circumference $P_s$. Left:
+incommensurate periods and spread-out upstream delays give
+approximately uniform, decoupled phases. Right: commensurate periods
+lock the phase into clusters.}
 \label{fig:mixing}
 \end{figure}
 
 Under paced generation with order-preserving deliveries
-(Section~\ref{sec:model}; $Y_{\max}-Y_{\min}\le Z_{\min}$ suffices),
+(Section~\ref{sec:model}),
 $\PAoIper=Z+Y$ and the single-copy mean needs no independence:
 \begin{equation}
 \E[\PAoIper{}^{(1)}]=\E[Z]+\sum_{s=1}^S(\E[R_s]+T_s),
 \end{equation}
-with deterministic envelope $\PAoIper{}^{(1)}\le Z_{\max}+\sum_s(G_s+T_s)$.
+with deterministic envelope $\PAoIper{}^{(1)}\le Z_{\max}+\sum_s(G_s+T_s)$
+($Z_{\max}$: longest generation interval; $G_s$: longest gap of segment
+$s$, for segments with bounded gaps).
 
 \begin{theorem}[$k{=}2$ per-update PAoI, phase-mixing regime]\label{thm:r2}
-With i.i.d.\ copy latencies $Y^{(1)},Y^{(2)}\sim F_Y$, where $F_Y$ is
+With order-preserving deliveries and i.i.d.\ copy latencies
+$Y^{(1)},Y^{(2)}\sim F_Y$, where $F_Y$ is
 the common cumulative distribution function of the single-copy latency
-$Y$, and $\Ymin=\min(Y^{(1)},Y^{(2)})$,
+$Y$, and \mbox{$\Ymin=\min(Y^{(1)},Y^{(2)})$},
 \begin{align}
 \E[\PAoIper{}^{(2)}]&=\E[Z]+\int_0^\infty[1-F_Y(y)]^2\,dy,\\
 \E[\Ymin]&=\E[Y]-\tfrac12\,\E\bigl|Y^{(1)}-Y^{(2)}\bigr|\le\E[Y],
 \end{align}
-with equality iff $Y$ is deterministic.
+with equality if and only if $Y$ is deterministic.
 \end{theorem}
 
 \begin{remark}[Cadence, dispersion, and what replication buys]
@@ -1169,16 +1152,14 @@ contacts and nearly nil on near-deterministic links. The invariance is a
 mean-rate statement only: with losses or reordering, replication also
 \emph{tightens the distribution} of $Z$ (fewer long fault-induced
 outage gaps); Proposition~\ref{prop:uncertain} quantifies this cadence
-effect. Shrinking the mean cadence itself requires $k$ independent
-update streams, a different energy trade (the fresh-sample-per-route
-case of Section~\ref{sec:model}).
+effect.
 \end{remark}
 
 \begin{remark}[Worked ratio and general $k$]
 For two ensemble-phase satellites with $Y\approx R+T_s$,
 $\E[\Rmin]/\E[R]=\tfrac23(1-\delta)$, a ${\approx}33\%$ cut of the
 gating term at sparse contacts (Fig.~\ref{fig:r2gain}).
-$\E[Y_{\min,k}]=\int_0^\infty(1-F_Y)^k$ generalizes, but closed forms
+For general $k$, $\E[Y_{\min,k}]=\int_0^\infty[1-F_Y(y)]^k\,dy$, but closed forms
 past $k{=}2$ with multi-segment convolutions are unwieldy; we use a
 recursive numerical evaluation for general $k$. The minimum identity
 assumes copies traverse \emph{independent} contacts; same-bottleneck
@@ -1190,8 +1171,9 @@ copies give $Y^{(1)}{=}Y^{(2)}$ and zero gain.
 % =====================================================================
 \section{Result 3: Energy--Replication Threshold}\label{sec:r3}
 Replicating a bundle over several contacts lowers its delivered latency
-(the freshest copy wins) but each copy drains the relay's battery, so
-there is a best number of copies to send; this section finds it. Deterministic, common service $T_s$ is an additive constant in
+(the freshest copy wins) but each copy drains the battery, so
+among policies that send the same number of copies with every update
+there is a best number; this section finds it. A deterministic service time $T_s$ common to the copies is an additive constant in
 the peak, so the only $k$-dependent term is the LEO gating term. The
 delivered residual over $k$ contacts is, in full generality, an integral
 of the \emph{joint} survival,
@@ -1216,13 +1198,14 @@ law of Section~\ref{sec:r1}, and \eqref{eq:rminjoint} factorizes:
 \end{align}
 with $G=P(1-\delta)$. (Consistency: $k{=}1$ recovers
 Theorem~\ref{thm:r1}; heterogeneous marginals use
-\eqref{eq:rminprod} directly.) For a \emph{fixed} plan whose copy
-routes have pairwise incommensurate periods, the relative phases drift,
-and the same product form is a \emph{time-average approximation} over
-the horizon, not exact independence, since all residuals share the
-arrival instant (Remark~\ref{rem:fixedmix}); its accuracy is checked on
-the plan, and otherwise the exact joint form \eqref{eq:rminjoint}
-applies.
+\eqref{eq:rminprod} directly.) For a \emph{fixed} plan the same product form is a
+\emph{time-average approximation} over the horizon, valid when the
+cadence $\GEN$ and the route periods $P_i$ admit no integer relation
+$m_0+\sum_i m_i\GEN/P_i=0$ (pairwise incommensurate periods do not
+suffice; at a cadence equal to the routes' period the phases are
+frozen, and the form is an average over deployments, not over time). It
+is not exact independence (Remark~\ref{rem:fixedmix}); its accuracy is checked on the
+plan, and otherwise the exact joint form \eqref{eq:rminjoint} applies.
 \item[(ii)] \emph{Fixed co-period plan.} With deterministic offsets the
 joint survival must be evaluated on the plan; it is deterministic and
 \emph{computable at planning time}. For $k$ windows evenly staggered by
@@ -1244,7 +1227,7 @@ strictly decreasing range $k\delta<1$.
 \item[(iii)] \emph{Locked phases.} Coincident offsets give
 $\E[R_{\min,k}]=\E[R]$: zero gain.
 \end{enumerate}
-The extremal fixed plans and the ensemble form a reference ladder, the
+The three models form a reference ladder, the
 \emph{phase ladder}
 \begin{equation}\label{eq:ladder}
 \underbrace{\frac{P}{2k}(1-k\delta)_+^2}_{\text{even stagger}}
@@ -1253,20 +1236,16 @@ The extremal fixed plans and the ensemble form a reference ladder, the
 \;\le\;
 \underbrace{\frac{P}{2}(1-\delta)^2}_{\text{locked}},
 \end{equation}
-with equality throughout at $k{=}1$. The outer terms are the extremal
-fixed plans (best and worst deterministic offsets); the middle term is
-the \emph{ensemble} reference, not a separator, since an individual
-fixed plan can land anywhere in the outer interval, on either side of it. This
-is exactly the ordering
-measured on real Iridium-NEXT pairs in Section~\ref{sec:sim}
-(residual-min ratio $0.41$ anti-phased, $0.61$ ensemble reference,
-$0.95$ near-locked, with intermediate pairs scattered on both sides). We develop the threshold below for the
+with equality throughout at $k{=}1$. The middle term is
+the \emph{ensemble} reference, not a separator: an individual
+fixed plan can land on either side of it. This is the ordering
+measured on real Iridium-NEXT pairs in Section~\ref{sec:sim}, with
+intermediate pairs on both sides of the ensemble reference. We develop
+the threshold below for the
 \emph{phase-agnostic} profile (i), the operative model when copy
 routes have drifting relative phases or are assigned without phase
-information, and note that every structural result carries over to
-profile (ii) with \eqref{eq:rminstag} in place of \eqref{eq:rmink} on
-its strictly decreasing range $k\delta<1$ (beyond full coverage the
-profile is flat and the smallest covering degree is optimal).
+information; Remark~\ref{rem:gainprofile} carries it over to
+profile (ii).
 
 \paragraph*{Energy-adequacy ratio}
 Measuring energy in copies (harvest $\lambda_e/e$ copies per unit
@@ -1278,9 +1257,8 @@ time, contact rate $\lambda_c=1/P$), define
 Demanding $k$ copies per period caps the launchable fraction of update
 epochs at $\peff(k)=\min(1,\eta/k)$ (flow balance; derived exactly in
 Section~\ref{sec:r3hard}). Two modeling choices are made explicit here,
-because the objective inherits them. \emph{Fixed cadence:} the source
-samples once per period at an epoch exogenous to the plan
-(Section~\ref{sec:model}); the budget is spent on copies, not on a
+because the objective inherits them. \emph{Fixed cadence}
+(Section~\ref{sec:model}): the budget is spent on copies, not on a
 higher sampling rate. \emph{All-or-nothing firing:} at a firing epoch
 the source launches all $k$ copies if the battery holds $k$ units and
 otherwise launches none, holding its energy for the next epoch. This is
@@ -1288,10 +1266,10 @@ the atomic-admission semantics of a bundle with $k$ pre-committed
 routes (the copies are enqueued together, as our CGR-native router
 does), and it keeps every fired update's peak of one form, so that the
 mean objective below is exact given the firing fraction. It is a
-restriction, not an optimum: Section~\ref{sec:sim} measures its price
-against rules that fire a partial degree ($1.4$--$2.7\%$, in the
-transition and energy-abundant regimes of the configuration tested).
-Under these two choices every epoch that fires delivers one update
+restriction, not an optimum: Proposition~\ref{prop:mixing}
+(Section~\ref{sec:policy}) bounds what a policy that varies the
+degree can gain, and Section~\ref{sec:sim} measures partial-firing
+rules that do so. Under these two choices every epoch that fires delivers one update
 whose peak is $JP+R_{\min,k}+T_s$, where $J\ge1$ is the number of
 periods since the previous firing. The residual is independent of the
 battery, and $\E[J]=1/\peff$ for any stationary, ergodic firing
@@ -1320,22 +1298,18 @@ Hence $\mathcal{A}$ is unimodal and its minimizer is one of the two
 integers bracketing $\eta$:
 \begin{equation}\label{eq:kstar}
 \kstar=\min\bigl(K_{\max},\,k^{\circ}\bigr),\quad
-k^{\circ}\in\{\lfloor\eta\rfloor,\lceil\eta\rceil\},\quad
-\eta=\frac{\lambda_e P}{e}.
+k^{\circ}\in\{\lfloor\eta\rfloor,\lceil\eta\rceil\}.
 \end{equation}
 Here $\lfloor\eta\rfloor$ is the largest degree that incurs \emph{no}
 starvation, the conservative DTN-reliability rule, while the skip-aware
-optimum takes the extra copy, $k^{\circ}{=}\lceil\eta\rceil$, iff its
-added starvation is repaid by the order-statistic gain:
+optimum takes the extra copy, $k^{\circ}{=}\lceil\eta\rceil$, if and only if its
+added starvation is repaid by the order-statistic gain, which happens
+near the top of an integer interval:
 \begin{equation}\label{eq:ceiltest}
 P\Bigl(\frac{\lceil\eta\rceil}{\eta}-1\Bigr)<g_{\lfloor\eta\rfloor}-g_{\lceil\eta\rceil},
 \qquad g_k=\frac{P(1-\delta)^{k+1}}{k+1}.
 \end{equation}
 (For integer $\eta$, $\kstar{=}\eta$; $\kstar{=}1$ if $\eta<1$.)
-$K_{\max}$ is the number of available copy routes. The
-distinction between the conservative rule $\lfloor\eta\rfloor$ and the
-skip-aware optimizer is itself a contribution, because occasional energy-forced
-skips can be worth an extra copy near the top of an integer interval.
 Fig.~\ref{fig:r3unimodal} shows the simulated mean $\PAoIper$ as a
 function of $k$ at $\eta{=}3$ and $\eta{=}5$: unimodal, with the minimum
 at $k{=}\eta$ (E7).
@@ -1343,13 +1317,10 @@ at $k{=}\eta$ (E7).
 \begin{remark}[Conditionality and gain-profile generality]
 \label{rem:gainprofile}
 Everything above is conditional on (a) \emph{all-or-nothing} firing and
-(b) the \emph{phase-agnostic} gain profile
-$g_k=P(1-\delta)^{k+1}/(k+1)$ of plan model (i). The structure
+(b) the \emph{phase-agnostic} gain profile $g_k$ of plan model (i). The structure
 generalizes with one quantitative caveat. For any strictly decreasing
 gain profile with diminishing increments ($g_k-g_{k+1}\ge
-g_{k+1}-g_{k+2}$ for all $k$), $\mathcal{A}$ is unimodal
-(the starvation term is zero up to $\eta$ and rises linearly beyond
-it), and Theorem~\ref{thm:r3}'s monotonicity holds. The
+g_{k+1}-g_{k+2}$ for all $k$), $\mathcal{A}$ is unimodal, and Theorem~\ref{thm:r3}'s monotonicity holds. The
 \emph{two-candidate bracketing} $k^\circ\in\{\lfloor\eta\rfloor,
 \lceil\eta\rceil\}$ additionally requires that the first forward gain
 drop beyond the threshold not exceed the starvation slope,
@@ -1370,48 +1341,33 @@ $P/\lceil\eta\rceil\le P/\eta$ since
 $\eta\le\lceil\eta\rceil$. The same floor/ceiling policy therefore
 applies to a deterministically staggered plan with $g^{\mathrm{stag}}$
 replacing $g$ in \eqref{eq:ceiltest}---only the crossover points move.
-For a general fixed plan, $g_k$ is computed from \eqref{eq:rminjoint}
-at planning time and \eqref{eq:gainbound} is checked alongside.
+Here $g^{\mathrm{stag}}_k$ presumes $k$ routes staggered by $P/k$, a
+plan laid out for that degree; for any other fixed plan, including the
+$k$-subsets of one $K_{\max}$-route plan, $g_k$ is computed from
+\eqref{eq:rminjoint} at planning time and \eqref{eq:gainbound} is
+checked alongside.
 \end{remark}
 
 \begin{theorem}[Monotonicity and saturation]\label{thm:r3}
 For any strictly decreasing gain profile $g_k$ with diminishing
-increments, $\kstar(\eta)$ is non-decreasing in
-$\eta=\lambda_e/(\lambda_c e)$, and is
+increments and the large-battery throttle
+$\peff(k)=\min(1,\eta/k)$ of \eqref{eq:obj}, the smallest minimizer
+$\kstar(\eta)$ of $\mathcal{A}$ is non-decreasing in $\eta$, and is
 constant at $K_{\max}$ for all $\eta\ge K_{\max}$.
 \end{theorem}
-\begin{proof}
-Write $\mathcal{A}=g+H$ with
-$H(k;\eta)=P\max(0,k/\eta-1)$. The forward difference $\Delta_k g<0$ is
-independent of $\eta$, while
-$\Delta_k H(k;\eta)=\tfrac{P}{\eta}\min\bigl(1,(k{+}1-\eta)_+\bigr)\ge0$
-(equal to $P/\eta$ for $k\ge\eta$, to $0$ for $k{+}1\le\eta$, linear
-between) is non-increasing in $\eta$ for each fixed $k$. Hence
-$\Delta_k\mathcal{A}$ is non-increasing in $\eta$, so the first
-up-crossing $\kstar(\eta)=\min\bigl(\{k:\Delta_k\mathcal{A}\ge0\}
-\cup\{K_{\max}\}\bigr)$ is
-non-decreasing in $\eta$. For $\eta\ge K_{\max}$, $\Delta_k H=0$ over the
-feasible range, so $\mathcal{A}=g$ is strictly decreasing and the
-minimizer is pinned at $K_{\max}$.
+\begin{proof}[Proof (outline)]
+Both terms of $\mathcal{A}$ are convex in $k$, so the minimizer is the
+first up-crossing of $\Delta_k\mathcal{A}$. The forward difference of the gain is
+independent of $\eta$, and that of the starvation term
+$P\max(0,k/\eta-1)$ is non-increasing in $\eta$ for each $k$. The first
+up-crossing is therefore non-decreasing in $\eta$, and for $\eta\ge K_{\max}$ the
+starvation term vanishes over the feasible range (Supplementary
+Note~\SMproofs{}).
 \end{proof}
-Fig.~\ref{fig:r3kstar} shows the simulated optimal degree as a function
-of $\eta$ (E8): a non-decreasing staircase that saturates at
-$K_{\max}{=}8$.
+Fig.~\ref{fig:r3kstar} shows the simulated staircase (E8).
 
 \input{datafigs/r3unimodal}
 \input{datafigs/r3kstar}
-
-\begin{remark}[Interpretation]
-$\kstar$ tracks the harvest-to-contact ratio: launch as many independent
-copies as the energy budget sustains without forcing skipped windows, and
-no more. Over-replication ($k>\eta$) drains the battery and starves
-future contacts, so the linear starvation term overwhelms the vanishing
-order-statistic gain. When harvest covers full contact diversity
-($\eta\ge K_{\max}$) energy stops binding and $\kstar=K_{\max}$; when
-$\eta<1$, $\kstar=1$ (no replication), matching the energy-harvesting AoI
-result that aggressive replication is sub-optimal once harvest rate falls
-below the update rate.
-\end{remark}
 
 \begin{remark}[Where the replication gain comes from]
 \label{rem:uncertainty}
@@ -1429,19 +1385,15 @@ time, so no single route is knowably earliest; (b) \emph{outcome
 uncertainty}, in which relay faults break the nominally earliest
 route (quantified model-exactly in Section~\ref{sec:sim}); and (c)
 \emph{prediction error} in the contact plan itself
-(Section~\ref{sec:policy}). The deterministic residual and renewal laws
-are thus the \emph{structure} against which the gain is computed, since
-they set the gain profile $g_k$, while uncertainty is the \emph{source}
-of the gain. This is
+(Section~\ref{sec:policy}). The deterministic laws set the gain
+profile $g_k$; uncertainty is the \emph{source} of the gain. This is
 also why predictable space-DTN routing conventionally avoids
 duplication: with no uncertainty, it buys nothing.
 \end{remark}
 
 \paragraph*{Uncertainty-aware threshold}
-Remark~\ref{rem:uncertainty} identifies uncertainty as the source of the
-gain; we now fold it into the optimization itself, since \eqref{eq:obj}
-is a \emph{lossless} analysis in which every fired update eventually
-resets the age. Let each
+The objective \eqref{eq:obj} is \emph{lossless}: every fired update
+eventually resets the age. We now fold route uncertainty into it. Let each
 copy \emph{succeed} with probability $q$ (its route materializes and
 delivers), with energy spent on the launch regardless; successes are
 i.i.d.\ across copies and periods and independent of the copies'
@@ -1467,7 +1419,8 @@ with $h_k(1)=g_k$ and $h_1(q)=\E[R]$.
 \begin{proposition}[Peak age under route uncertainty]\label{prop:uncertain}
 Under paced generation, all-or-nothing firing, order-preserving
 successful deliveries (Section~\ref{sec:model}), and the i.i.d.\
-success model above:
+success model above (parts (ii)--(iv) with the large-battery throttle
+$\peff(k)=\min(1,\eta/k)$):
 (i)~in stationarity the successful-update rate is $\peff s_k$ per
 period, so
 \begin{equation}\label{eq:objq}
@@ -1476,11 +1429,11 @@ period, so
 \mathcal{A}_q(k)&=P\,\frac{1-\peff s_k}{\peff s_k}+h_k(q),
 \end{aligned}
 \end{equation}
-by the stationary successful-update rate (the inter-success spacing is
+(the inter-success spacing is
 geometric only in the
 i.i.d.-admission special case; the \emph{mean} needs only the rate);
 (ii)~$\mathcal{A}_q$ is strictly decreasing on $k\le\lfloor\eta\rfloor$
-(there $\peff=1$, $s_k$ is strictly increasing, and $h_k$ is strictly
+(there $\peff=1$, $s_k$ is non-decreasing, and $h_k$ is strictly
 decreasing, because the number of surviving copies given at least one
 survivor is stochastically increasing in $k$ and $g_n$ is strictly
 decreasing in $n$); and
@@ -1496,62 +1449,66 @@ increment condition
 \frac{P}{\eta}\,\Delta_k\Bigl(\frac{k}{s_k}\Bigr)\;\ge\;
 h_k(q)-h_{k+1}(q)\qquad\forall\,k\ge\lceil\eta\rceil
 \end{equation}
-holds, the uncertainty analog of \eqref{eq:gainbound}. At $q=1$,
-\eqref{eq:gainboundq} reduces to \eqref{eq:gainbound} and the
-proposition recovers \eqref{eq:obj}--\eqref{eq:kstar} exactly.
+holds, the uncertainty analog of \eqref{eq:gainbound}; and
+(iv)~for the phase-agnostic profile \eqref{eq:hq} the increment
+condition \eqref{eq:gainboundq} holds, with strict inequality, for
+every $q\in(0,1]$, $\delta\in[0,1)$, $\eta>0$, and integer
+$k\ge\max(1,\eta)$, so the clipped candidate set of \eqref{eq:policy}
+always contains a minimizer of $\mathcal{A}_q$. At $q=1$,
+\eqref{eq:gainboundq} is \eqref{eq:gainbound} imposed at every
+$k\ge\lceil\eta\rceil$, and the proposition recovers
+\eqref{eq:obj}--\eqref{eq:kstar} exactly.
 \end{proposition}
+\begin{proof}[Proof of (iv) (outline)]
+Write $c=1-q$, let $N_k\sim\mathrm{Bin}(k,q)$ be the number of
+surviving copies, and let $H_k=s_k h_k(q)=\E[g_{N_k};N_k\ge1]$.
+Conditioning on the outcome of one added copy gives
+$h_k(q)-h_{k+1}(q)<qH_k/(s_ks_{k+1})$. The bound $g_n\le P/(n+1)$ with
+$\E[1/(N_k+1)]=s_{k+1}/((k+1)q)$ gives
+$qH_k\le P\bigl(s_{k+1}/(k+1)-qc^{k}\bigr)$. Finally, $s_k/k$ is
+non-increasing in $k$, so for $\eta\le k$,
+$\tfrac{P}{\eta}(s_k-kqc^{k})\ge P\bigl(s_{k+1}/(k+1)-qc^{k}\bigr)\ge
+qH_k$. Dividing by $s_ks_{k+1}$ and using \eqref{eq:dphi} gives
+\eqref{eq:gainboundq}; Supplementary Note~\SMproofs{} writes out
+each step.
+\end{proof}
 
 Throughout, the candidate set is clipped to $[1,K_{\max}]$ as in
 \eqref{eq:policy}: for $\eta<1$ the floor is infeasible and $k{=}1$ is
-the lower candidate.
-Parts (i)--(iii) are proved; what is \emph{not} claimed as a theorem is
-that \eqref{eq:gainboundq} holds universally. Since
-\eqref{eq:gainboundq} depends on $\delta$ through $h_k(q)$, we verified
-it, together with the resulting clipped two-candidate optimum, over the full
-grid $\delta\in[0.02,0.9]\times q\in[0.05,1]\times\eta\in[0.1,8]$
-($840$ points, $k\le12$): the condition holds with minimum margin
-$0.067P$ (attained at small $\delta$, small $q$, large $\eta$) and the
-optimizer never left the candidate set
-(\texttt{check\_gainboundq.py} in the artifact); E18
-(Section~\ref{sec:sim}) confirms the same in simulation. For
-parameters outside these ranges
-\eqref{eq:gainboundq} is a one-line numerical check performed alongside
-the policy, exactly as \eqref{eq:gainbound} is for fixed plans.
+the lower candidate. All four parts are proved, with a numerical
+cross-check (\texttt{check\_gainboundq.py}; Supplementary
+Note~\SMproofs{}), and E18 (Section~\ref{sec:sim}) confirms the
+optimum in simulation at the parameters it covers. The proof covers
+i.i.d.\ per-copy success, the phase-agnostic profile, one fixed degree,
+and a large battery. For the
+order-statistic profile \eqref{eq:hord} of plan-aware placement
+(Section~\ref{sec:policy}) the same conclusion
+holds for a simpler reason (Supplementary Note~\SMpolicy{}). For a general
+fixed plan, and for correlated or route-dependent success,
+\eqref{eq:gainboundq} is not proved; it remains a numerical check to be
+performed alongside the policy, exactly as \eqref{eq:gainbound} is for
+fixed plans.
 
-The structural change at $q<1$ is that replication now buys
-\emph{cadence} as well as latency spread: the failure-gap term
+The structural change at $q<1$ is that replication now also shortens
+the interval between successful updates (it buys \emph{cadence} as well
+as latency spread): the failure-gap term
 $P(1-s_k)/s_k$ decays geometrically in $k$. Here $q$ is the
-\emph{effective per-pass route-success probability}, which is not the
-relay's duty-cycle availability. In the unified Tier-2 experiment
-(Section~\ref{sec:sim}) a relay that is down one third of the time
-still delivers every update with bounded delay inflation, because a
-copy that misses its pass can be re-routed and arrive later; this is
-consistent with an effective $q$ close to one, although eventual
-delivery alone does not determine the per-pass value. How far below the
-availability $q$ falls depends on how often a stall becomes a missed
-pass, that is, on the alternatives the plan offers. We propose to
+\emph{effective per-pass route-success probability}, not the
+relay's duty-cycle availability: a copy that misses its pass can be
+re-routed and still delivered (unified Tier-2 experiment,
+Section~\ref{sec:sim}). We propose to
 estimate $\hat q$ directly, as the fraction of admitted single-copy
 updates that succeed on their operative pass, and to cross-check it
 against the observed inter-success cadence through
 $\E[Z_{\mathrm{succ}}]=P/(\peff\,\hat q)$; the estimator is not
-evaluated in this paper.
-
-The i.i.d.\ Bernoulli model is a first-order approximation: it omits
-fault-dwell correlation, that is, failures that cluster across
-consecutive passes (tested in experiment E19, Section~\ref{sec:sim}).
-The contact-prediction experiment of Section~\ref{sec:policy}, in
-contrast, is an exact instance of the i.i.d.\ $q$-model, because its
-prediction reliability is $q$ by construction. Evaluating
-\eqref{eq:objq} at its parameters reproduces the observed ordering:
-keeping $k{=}\lfloor\eta\rfloor$ beats the reserve heuristic
-$\lfloor q\eta\rfloor$ (at $\eta{=}6$ and $q{=}0.4$,
-$\mathcal{A}_{0.4}(6)=0.28P$ versus $\mathcal{A}_{0.4}(2)=0.93P$). That
-empirical finding is therefore a prediction of the theory.
+evaluated in this paper. The i.i.d.\ Bernoulli model is a first-order
+approximation: it omits failures that cluster across consecutive passes
+(tested in experiment E19, Section~\ref{sec:sim}).
 
 % =====================================================================
 \section{Hardening: Work-Conserving Battery-Queue Throttle}\label{sec:r3hard}
 The throttle $\peff=\min(1,\eta/k)$ used above was a fluid approximation.
-In reality the relay's battery is a finite queue that fills as energy is
+The battery is in fact a finite queue that fills as energy is
 harvested and drains $k$ units each time it fires $k$ copies
 (Fig.~\ref{fig:battpath}); we now
 replace the fluid throttle by the stationary law of this energy queue and
@@ -1561,28 +1518,21 @@ couple it to the age dynamics.
 Let the battery hold up to $B$ units (one unit $=$ the energy $e$ to send
 one copy) and harvest $A$ units per contact period, i.i.d.\ across periods
 with mean $\E[A]=\eta$ (the harvest-per-period in copies; Poisson for the
-explicit chain). Under the all-or-nothing policy (fire $k$ copies iff
-$b\ge k$, else hold and recharge) the embedded chain at
+explicit chain). Under the all-or-nothing policy
+(Section~\ref{sec:r3}) the embedded chain at
 contact epochs is
 \begin{equation}
-b_{n+1}=\min\!\Bigl(B,\ \bigl(b_n-k\,\ind\{b_n\ge k\}\bigr)+A_n\Bigr),
+b_{n+1}=\min\Bigl(B,\ \bigl(b_n-k\,\ind\{b_n\ge k\}\bigr)+A_n\Bigr),
 \end{equation}
 a finite chain on $\{0,\dots,B\}$. For Poisson harvest (support all of
-$\mathbb{N}_0$) the chain is irreducible and aperiodic on
+$\mathbb{N}_0$) and $B\ge k$ the chain is irreducible and aperiodic on
 $\{0,\dots,B\}$ with a unique stationary $\pi$; the throttle is
-$\peff(k)=\Prob_\pi(b\ge k)$. No simple positivity condition
-substitutes for this support assumption: $\Pr(A{\ge}1)>0$ alone fails
-($A\in\{0,2\}$ with $k{=}2$ traps a parity class), and even
-$\Pr(A{=}0)>0$ with $\Pr(A{=}1)>0$ fails (Bernoulli $A\in\{0,1\}$ with
-$k{=}2$ never accumulates past $b{=}k$, leaving the states above $k$
-unreachable). In general we assume the harvest support induces an
-irreducible, aperiodic transition graph on the reachable battery
-states. Otherwise, including lattice or deterministic harvest (e.g.\
-$A\equiv\eta\in\mathbb{N}$ cycles deterministically), $\pi$ and
-$\peff$ are read on the recurrent class reachable from $b_0$, which
-exists by finiteness, and the work-conservation
-identity below holds under \emph{any} stationary regime, since it is a
-flow balance that never invokes ergodic structure.
+$\peff(k)=\Prob_\pi(b\ge k)$. For other harvest laws no simple
+positivity condition guarantees this (Supplementary Note~\SMbattery{} gives
+counterexamples), and $\pi$ and $\peff$ are read on the recurrent class
+reachable from $b_0$. The work-conservation identity below holds under
+\emph{any} stationary regime, since it is a flow balance that needs no
+ergodicity.
 
 \begin{figure}[t]
 \centering
@@ -1628,7 +1578,7 @@ that opens with $b<k$ is \emph{starved} and skipped (crossed).
 full period to the peak $JP+R_{\min}+T_s$, which is the starvation term
 $P(1-\peff)/\peff$ of \eqref{eq:obj}. After a firing the battery is
 depleted, which is why consecutive windows are correlated
-(Markov-renewal gaps) and the fluid throttle is a mean-field limit.}
+(Markov-renewal gaps).}
 \label{fig:battpath}
 \end{figure}
 
@@ -1637,105 +1587,67 @@ Each firing slot consumes exactly $k$ units, so in steady state
 $k\,\peff(k)=\eta-L$ with $L\ge0$ the mean per-period harvest lost to the
 cap. Hence
 \begin{equation}
-\peff(k)=\frac{\eta-L}{k}\le\min\!\Bigl(1,\frac{\eta}{k}\Bigr),
+\peff(k)=\frac{\eta-L}{k}\le\min\Bigl(1,\frac{\eta}{k}\Bigr),
 \end{equation}
-with $L=0$ iff no harvested energy is truncated by the cap (the battery
-may reach $B$ exactly without loss; only overflowed harvest counts).
+with $L=0$ if and only if no harvested energy is truncated by the cap
+(reaching $B$ exactly loses nothing; only overflowed harvest counts).
 \end{lemma}
 
 Only the mean $\eta$ enters at this order; the harvest distribution and
 $B$ affect $\peff$ solely through $L$. Thus the throttle of
-Section~\ref{sec:r3} is exactly the no-overflow / large-$B$ limit, and
+Section~\ref{sec:r3} is exactly the large-$B$ limit
+($\peff(k)\to\min(1,\eta/k)$; without overflow when $k\ge\eta$), and
 the finite-battery correction is sign-definite ($\peff$ can only be
 smaller).
-
-\begin{corollary}[$k=1$ closed form]
-Let the per-period harvest increments $A_n$ be i.i.d., nonnegative,
-with $\E[A_n]=\eta$ and $\Prob(A_n{=}0)>0$, so the chain
-$b_{n+1}=(b_n-1)_+ + A_n$, the
-embedded queue-length chain of a discrete-time deterministic-unit-service
-queue, is ergodic on the recurrent class reachable from $b_0$ for
-$\eta<1$ (all of $\mathbb{N}_0$ under unbounded support, e.g.\
-Poisson; trivially for finite $B$); the stated marginals below follow
-from flow balance and are class-independent. For $B\to\infty$ and
-$\eta<1$, $\Prob_\pi(b=0)=1-\eta$, so $\peff(1)=\eta$, with the
-Pollaczek--Khinchine level law. Finite $B$ gives $L\ge0$ and
-$\peff(1)\le\eta$, with \emph{strict} loss exactly when overflow has
-positive stationary probability, as under Poisson harvest for any
-finite $B$, but not universally: for Bernoulli harvest
-$A_n\in\{0,1\}$ and $B\ge1$ the battery can never overflow, so $L=0$
-and $\peff(1)=\eta$ exactly despite the finite cap.
-\end{corollary}
+For a single copy and a large battery the chain is the queue-length
+chain of a discrete-time queue with deterministic unit service, so for
+$\eta<1$, $\Prob_\pi(b{=}0)=1-\eta$ and $\peff(1)=\eta$ (Supplementary
+Note~\SMbattery{} states the single-copy corollary).
 
 \paragraph*{Consequence for $\kstar$}
 The objective \eqref{eq:obj} keeps its form, because the starvation term
 $P(1-\peff)/\peff$ is exact in $\peff$ by the long-run firing
 rate, but now with
-the true $\peff(k)=(\eta-L(B,k))/k\le\min(1,\eta/k)$. Finite battery thus
-weakly enlarges each starvation term, exerting \emph{downward pressure} on
-the optimal degree; empirically (E11) $\kstar$
+the true $\peff(k)=(\eta-L(B,k))/k$, which exerts \emph{downward
+pressure} on the optimal degree; empirically (E11) $\kstar$
 decreases as $B$ shrinks (at $\eta{=}4$: $4\to2$ as $B$ falls
 $64\to4$). This is \emph{not} a universal bound
-$\kstar\le\lfloor\eta\rfloor$, however: because the overflow loss
-$L(B,k)$ depends on $k$, the pointwise bound on $\peff$ does not order
-$\mathcal{A}(k)$ across $k$, and a degree that strictly wins in the
-infinite-battery limit (e.g.\ $\lceil\eta\rceil$ via \eqref{eq:ceiltest})
-still wins for all sufficiently large $B$ (as $B\to\infty$, $L\to0$). The
-finite-battery effect is therefore a quantified downward shift, not a hard
-ceiling at $\lfloor\eta\rfloor$. The finite-battery optimum is computable
+$\kstar\le\lfloor\eta\rfloor$: because the overflow loss $L(B,k)$
+depends on $k$, a degree that strictly wins in the infinite-battery
+limit (e.g.\ $\lceil\eta\rceil$ via \eqref{eq:ceiltest}) still wins for
+all sufficiently large $B$. The finite-battery optimum is computable
 without simulation: for i.i.d.\ harvest the mean objective
 $P/\peff(k)+g_k$ is exact with $\peff(k)=\Prob_\pi(b\ge k)$ from the
 stationary chain, so one chain solve per degree yields it. For Poisson
-harvest this computation reproduces every simulated E11 optimum, and on
-the grid tested the exact optimum never exceeded $\lceil\eta\rceil$
+harvest this computation reproduces every simulated E11 optimum
 (\texttt{check\_finiteB\_chain.py} in the artifact);
-Section~\ref{sec:policy} uses it to delimit the two-candidate rule. In
-our i.i.d.-harvest scenarios, finite
-$B$ also raises the variance of skip gaps (bursty starvation: a firing
-depletes the battery, so skips cluster), inflating the PAoI tail but not
-the mean. We do not claim this direction universally: under correlated
-harvest or other admission policies the gap variance can move either
-way, and only the work-conservation identity for the firing
-\emph{fraction} is distribution-free.
+Section~\ref{sec:policy} uses it to delimit the two-candidate rule.
 
 \paragraph*{Coupling battery and age}
-We couple battery and age by steady-state averaging (no
-timescale-separation limit is claimed): the battery chain is taken at
-its stationary $\pi$ while age evolves under the gated renewal
-process. The discrete state of the stochastic hybrid system is the pair
-$(\phi,m)$, with $\phi$ the contact ON/OFF phase and $m$ the
-battery regime; the age grows at unit rate, $\dot\AoI=1$, with delivery resets enabled only
-when $m\ge k$, i.e.\ $I^{\mathrm{eff}}(t)=I(t)\,\ind\{b(t)\ge k\}$.
-Averaging the gate over the stationary $\pi$ yields the thinned
-alternating-renewal schedule of \eqref{eq:thin}: usable windows recur
-after $V'=(J{-}1)P+G$ with $\Pr(J{=}j)$ the stationary firing-gap law.
-Under i.i.d.\ firing $J$ is geometric and every Result-1 form extends
-exactly through the renewal law with $V\to V'$; with a finite battery
-the firing gaps are Markov-renewal rather than geometric (after a
-firing the battery is depleted, so usable windows cluster), and the
-geometric-$J$ forms become a mean-field approximation. Work conservation
-(Lemma~\ref{lem:work}) still pins the firing \emph{fraction} at $\peff$
-exactly, so the mean starvation term is exact in $\peff$; what the
-correlation moves is the firing-gap \emph{variance} (hence the peak-age
-tail), which requires the correlated chain. A minimal two-regime
-reduction ($m\in\{b<k,\,b\ge k\}$, $\Prob(\text{hi})=\peff$) recovers the
-mean. The full generator with $B{+}1$ modes, one per battery level,
-yields the correlated refinement of the tail; it is not needed for any
-mean reported in this paper.
+We couple battery and age by steady-state averaging: the battery chain
+is taken at its stationary $\pi$ while age evolves under the gated
+renewal process. The mean is exact in $\peff$
+(Lemma~\ref{lem:work}), but whenever $\peff<1$ the firing gaps are
+Markov-renewal rather than geometric, at any battery size (their
+variance is $0.4$ to $1.5$ times the geometric value in the cases
+computed). This moves the peak-age tail and makes \eqref{eq:thin} and
+the $\peff<1$ branch of \eqref{eq:tailcf} mean-field approximations
+(for \eqref{eq:thin}: within $4\%$ at the two candidate degrees, $-16\%$
+to $+28\%$ elsewhere); no mean reported in this
+paper needs the correlated chain (Supplementary Note~\SMbattery{}).
 
 % =====================================================================
-\section{An AoI-Energy Replication Policy}\label{sec:policy}
+\section{An AoI--Energy Replication Policy}\label{sec:policy}
 The threshold of Section~\ref{sec:r3} yields a concrete policy that layers
 on top of an existing contact-plan router (CGR/RUCoP). CGR computes
 \emph{which} routes a bundle can take; the policy decides \emph{how many}
-copies to commit, given its long-run energy adequacy. A source that knows its
-harvest rate $\lambda_e$, per-copy cost $e$, contact cadence (hence
-$\eta=\lambda_e P/e$), and the number $K_{\max}$ of candidate copy
-routes CGR offers selects the replication degree by a closed-form
-\emph{two-candidate} rule. By \eqref{eq:kstar}--\eqref{eq:ceiltest} the
-unconstrained optimum is one of the two integers bracketing $\eta$, so the
-policy
-evaluates $\mathcal{A}$ at just those two and clips to $[1,K_{\max}]$:
+copies to commit, given its long-run energy adequacy. A source that
+knows $\eta$ and the number $K_{\max}$ of candidate copy routes CGR
+offers applies a closed-form \emph{two-candidate} rule (the
+\emph{degree rule} below; a \emph{set-point} when contrasted with
+battery-adaptive rules): by \eqref{eq:kstar}--\eqref{eq:ceiltest} it
+evaluates $\mathcal{A}$ at the two integers bracketing $\eta$ and clips
+to $[1,K_{\max}]$:
 \begin{equation}\label{eq:policy}
 \begin{aligned}
 k_{\mathrm{pol}}(\eta)&=\arg\min_{k\in\mathcal{K}(\eta)}\mathcal{A}(k),\\
@@ -1743,7 +1655,7 @@ k_{\mathrm{pol}}(\eta)&=\arg\min_{k\in\mathcal{K}(\eta)}\mathcal{A}(k),\\
   \operatorname{clip}(\lceil\eta\rceil,1,K_{\max})\bigr\},
 \end{aligned}
 \end{equation}
-with $\mathcal{A}$ from \eqref{eq:obj}, or $\mathcal{A}_q$ from
+where $\operatorname{clip}(x,a,b)=\min(\max(x,a),b)$, with $\mathcal{A}$ from \eqref{eq:obj}, or $\mathcal{A}_q$ from
 \eqref{eq:objq} when a route-success estimate is available, each
 evaluated with the gain profile of the placement in use: the
 phase-agnostic profile when copy phases are unknown, and the
@@ -1754,25 +1666,22 @@ $k_{\mathrm{pol}}\,e$ per update. The choice is local and $O(1)$
 \emph{given CGR's route list}: two objective evaluations and no sweep
 over $k$; CGR's own per-bundle route computation is unchanged and is
 not counted in this claim. The rule is driven by the \emph{mean} energy
-adequacy $\eta$ rather than by the instantaneous battery level. As an
-operational procedure we propose to estimate $\eta$ by an exponentially
+adequacy $\eta$ rather than by the instantaneous battery level, so it
+is a steady-state set-point, not a per-window controller. We
+distinguish the \emph{theoretical policy}, \eqref{eq:policy} with
+$\eta$ known, from an \emph{implementation}, which must estimate it.
+The implementation we evaluate estimates $\eta$ by an exponentially
 weighted average of the per-period harvest,
 $\hat\eta_n=(1-\gamma)\hat\eta_{n-1}+\gamma A_n$, with $A_n$ the harvest
 in period $n$ in copies (Section~\ref{sec:r3hard}) and $\gamma=0.05$ (a
-memory of ${\approx}20$ periods, about $32$\,h at Iridium cadence; a
-sliding window of that length is equivalent); to re-evaluate
-\eqref{eq:policy} every period, at the cost of two objective
-evaluations; and to switch degree only when $\hat\eta$ leaves a band of
-$\pm0.1$ around a decision boundary of the rule (the ceiling crossover
-of \eqref{eq:ceiltest} where one lies in the interval, otherwise the
-next integer). The rule is thus a steady-state set-point, not a
-per-window controller. The estimator is not evaluated in this paper:
-experiment E15 (Section~\ref{sec:sim}) applies the set-point with $\eta$
-known, and shows that it is appropriate while harvest fluctuations have
-a mean dwell of up to ten periods and should yield to regime tracking
-from a dwell of about twenty. At such dwells the proposed estimator,
-whose memory is about twenty periods, itself partly tracks the harvest
-regime, so E15 does not describe the estimator-driven rule there.
+memory of ${\approx}20$ periods, about $32$\,h at Iridium cadence);
+re-evaluates \eqref{eq:policy} every period; and switches degree only when $\hat\eta$ leaves
+a band of $\pm0.1$ around a decision boundary of the rule (the ceiling
+crossover of \eqref{eq:ceiltest} where one lies in the interval,
+otherwise the next integer). Experiment E21 (Section~\ref{sec:sim})
+runs this estimator in the loop in the Tier-1 model only, not in a
+protocol stack; the route-success estimator $\hat q$ of
+Section~\ref{sec:r3} is not evaluated at all.
 
 \paragraph*{Joint degree and placement}
 \emph{Which} $k_{\mathrm{pol}}$ routes matters as much as how many:
@@ -1806,12 +1715,10 @@ joint combinatorial one,
 \Bigl[\frac{P}{\peff(|\mathcal{S}|)\,s_{\mathcal{S}}}
 +\E\bigl[R^{\mathrm{succ}}_{\min,\mathcal{S}}\bigr]\Bigr],
 \end{equation}
-in which the best set can change the best \emph{degree} (a pair with
+in which $\mathcal{R}$ is the set of candidate routes and the best set
+can change the best \emph{degree} (a pair with
 poor common-mode reliability can lose to a three-route set with better
-failure-domain diversity). For heterogeneous routes (distinct periods,
-route-dependent energy, route-specific launch epochs) the cadence term
-$P/(\peff s_{\mathcal{S}})$ is replaced by the set's actual mean
-inter-successful-update interval. We do not solve \eqref{eq:jointopt}
+failure-domain diversity). We do not solve \eqref{eq:jointopt}
 jointly here; at a fixed degree, however, the set choice is a small
 enumeration, which we state as the \emph{phase-aware placement}
 procedure: for the $|\mathcal{R}|\le K_{\max}$ candidate routes CGR
@@ -1822,26 +1729,8 @@ $K_{\max}\le6$; a greedy add-one-route variant otherwise), and commit
 the copies to the minimizer of
 $P/(\peff s_{\mathcal{S}})+\E[R^{\mathrm{succ}}_{\min,\mathcal{S}}]$.
 Section~\ref{sec:sim} evaluates it against CGR-order placement.
-The precise reading of our components is: \eqref{eq:policy} is the
-$O(1)$ degree set-point that is exact for a statistically
-\emph{exchangeable} route pool (i.i.d.\ successes, ensemble phases,
-where \eqref{eq:jointopt} reduces to \eqref{eq:objq}); the
-\eqref{eq:rminsucc}-based set choice at fixed $|\mathcal{S}|$ is a
-placement \emph{refinement}; and fully joint heterogeneous
-degree-and-placement optimization is an extension. Note that the $O(1)$
-claim covers the degree rule only: evaluating \eqref{eq:rminsucc}
-over route subsets is combinatorial, with disjointness and
-pairwise-correlation proxies as the cheap surrogates. The two
-diversities can trade off. An anti-phased pair sharing a failure domain
-(correlated $F_i$, small $s_{\mathcal{S}}$) can lose to a slightly less
-anti-phased pair with independent failures: timing diversity optimizes
-$\E[R^{\mathrm{succ}}_{\min}]$, failure diversity optimizes
-$s_{\mathcal{S}}$, and \eqref{eq:rminsucc} prices both.
-On the real constellation the timing axis alone already spans more
-than the degree step: the best-aligned Iridium pair reaches a
-residual-min ratio of
-$0.41$, where the mean over the $40$ scanned pairs is $0.61$ and a
-phase-locked pair returns $0.95$.
+Timing diversity and failure diversity can trade off, and the $O(1)$
+claim covers the degree rule only (Supplementary Note~\SMpolicy{}).
 
 We evaluate the policy in the finite-battery model against every fixed
 degree $k=1,\dots,K_{\max}$ and against the per-$\eta$ exhaustive optimum
@@ -1849,70 +1738,42 @@ degree $k=1,\dots,K_{\max}$ and against the per-$\eta$ exhaustive optimum
 levels $\eta\in\{0.5,1,1.5,2,2.5,3,3.5,4,5,6,8\}$ and every degree
 $k\in\{1,\dots,K_{\max}{=}4\}$ at $B{=}64$, each cell the mean of eight
 seeded runs of $8\times10^{4}$ periods. The closed-form rule
-\eqref{eq:policy} matched the exhaustive optimum at all $11$ levels
-(the optimum beats the runner-up by at least $3.3\%$ of the mean at
-every level), and its mean $\PAoIper$ is the lower envelope of the
-fixed-degree curves: any fixed $k$ is wasteful when energy is scarce (a
-large $k$ starves) or stale when it is abundant (a small $k$ forgoes the
-order-statistic gain), whereas the rule matches the best fixed degree
-at every energy level. (Rules that fire a partial degree can do
-slightly better where energy is not scarce; Section~\ref{sec:sim}.) We
-stress the scope of this statement. The two-candidate rule is derived
+\eqref{eq:policy} matched the exhaustive optimum over fixed degrees at
+all $11$ levels (the optimum beats the runner-up degree by $3.3\%$ to
+$76\%$ of the mean, paired over seeds, with $95\%$ half-widths of at
+most $0.6$ percentage points), and its mean $\PAoIper$ is the lower
+envelope of the fixed-degree curves: any fixed $k$ starves when energy
+is scarce or forgoes the order-statistic gain when it is abundant
+(Proposition~\ref{prop:mixing}, at the end of this section, treats
+policies that vary the degree).
+The two-candidate rule is derived
 in the large-battery model, and there is \emph{no theorem} that the
 finite-battery optimum stays in $\{\lfloor\eta\rfloor,\lceil\eta\rceil\}$
 in general. Two regimes break it. \emph{Finite batteries:} the exact
 chain computation of Section~\ref{sec:r3hard} (Poisson harvest,
-$\delta{=}0.1$, $K_{\max}{=}8$), which reproduces every simulated E11
-point, gives the smallest battery $B^{\dagger}(\eta)$ from which the
+$\delta{=}0.1$, $K_{\max}{=}8$) gives the smallest battery $B^{\dagger}(\eta)$ from which the
 rule's choice is the exact optimum: $B^{\dagger}=5,9,15,22,31,56$ at
 $\eta=2,3,4,5,6,8$, and $3,6,9,16$ at $\eta=2.5,3.5,4.5,6.5$. Below
-$B^{\dagger}$ the optimum sits one to three degrees lower (at
-$\eta{=}4$: $k^{\ast}{=}3$ for $5\le B\le14$ and $k^{\ast}{=}2$ at
-$B{=}4$). $B^{\dagger}$ is large wherever the large-battery margin
-between the two candidates is small: at integer $\eta$, where the
-degree-$\eta$ chain has zero drift and its starved fraction decays only
-inversely with $B$ (${\approx}0.5/B$ at $\eta{=}4$), and just below an
-integer, where the rule takes the ceiling by a thin margin
-($B^{\dagger}=11,20,35,61$ at $\eta=2.9,3.9,4.9,5.9$). The remedy is not
-the two-candidate set with a corrected $\peff$, since at integer $\eta$
-that set is the single degree $\eta$, but the chain-evaluated objective
-minimized over all $k\le K_{\max}$: at most $K_{\max}$ solves of a
-$(B{+}1)$-state chain per set-point, exact for the mean under i.i.d.\
-harvest. These values belong to this configuration; $B^{\dagger}$
-depends on $\delta$, $K_{\max}$, $q$, and the gain profile, and the
-bursty-fault experiment of Section~\ref{sec:sim} shows a configuration
-in which it is larger. The sweep of Fig.~\ref{fig:policy} uses
+$B^{\dagger}$ the optimum sits one to three degrees lower, and the
+remedy is the chain-evaluated objective minimized over all
+$k\le K_{\max}$: at most $K_{\max}$ solves of a $(B{+}1)$-state chain
+per set-point. These values
+belong to this configuration (Supplementary Note~\SMpolicy{} explains where
+$B^{\dagger}$ is large; it also works an example of the rule with
+Iridium-class numbers). The sweep of Fig.~\ref{fig:policy} uses
 $B{=}64$, above $B^{\dagger}$ at every level it tests. \emph{Strongly
 persistent harvest:} under Markov-modulated harvest the optimum moves to
 $k{=}2<\lfloor\eta\rfloor$ at $\eta{=}3$ from a mean dwell of $20$
 periods, by a margin of $1.2\%$ that grows to $5.5\%$ at dwell $50$
-(experiment E15, Fig.~\ref{fig:e15}). The two-candidate
-rule is thus the large-battery, short-memory set-point: its
-finite-battery boundary is computable and its persistence boundary is
-measured, and it is not a finite-battery optimality
-theorem. It is realized in a DTN-realistic stack by our CGR-native
-$k$-copy router (Section~\ref{sec:sim}).
+(experiment E15, Fig.~\ref{fig:e15}). No optimality is claimed below
+$B^{\dagger}(\eta)$, under strongly persistent harvest, or beyond fixed
+degrees. A
+CGR-native $k$-copy router realizes a given degree in the Tier-2
+simulator (Section~\ref{sec:sim}); the rule that selects the degree has
+been exercised there only through fixed-degree sweeps.
 
 \input{datafigs/policy}
 \input{datafigs/e15}
-
-\paragraph*{Worked example (Iridium-class numbers)}
-Take our LEO scenario S1: $P=5736$\,s, $W=430$\,s
-($\delta=0.075$), $T_s=10$\,s, and a solar harvest that accumulates one
-copy's energy every $2200$\,s, so $\eta=\lambda_e P/e=2.6$. Suppose the
-battery is large and CGR offers at least three satellites of this
-period and window whose pass phases are unknown to the source at
-decision time (plan model~(i)). The two candidates are $k\in\{2,3\}$; the ceiling test \eqref{eq:ceiltest}
-compares added starvation $P(3/2.6-1)=882$\,s against order-statistic
-gain $g_2-g_3=463$\,s, so the floor wins: $k_{\mathrm{pol}}=2$. The
-resulting mean $\PAoIper$ is $P+\E[R_{\min,2}]+T_s=5736+1513+10\approx
-7.3\times10^3$\,s ($\approx 2.0$\,h), versus $8.2\times10^3$\,s
-($\approx2.3$\,h) single-copy, a $12\%$ freshness gain for one extra
-copy, whereas $k{=}3$ would \emph{lose} ground
-($\mathcal{A}(3)-\mathcal{A}(2)\approx+419$\,s) by starving one window in
-$7.5$. The gain is the phase-agnostic one: were the pass phases known
-and the routes reliable, a single copy on the earliest route would tie
-(Remark~\ref{rem:uncertainty}).
 
 \paragraph*{Tail and deadline-violation probability}
 For mission-critical traffic the relevant quantity is the
@@ -1940,80 +1801,56 @@ $\beta\le1-(G/P)^k$.
 
 Replication thus pulls the tail in polynomially, with exponent $k$.
 The simulated complementary cumulative distribution function (CCDF;
-Fig.~\ref{fig:ccdf}; twenty seeds, per-seed
-quantiles) matches \eqref{eq:tailcf} pointwise. At a deadline of $1.5P$
-the closed form gives $0.405^{k}=0.405,\,0.164,\,0.027$ for
-$k{=}1,2,4$, against simulated $0.405\pm0.001$, $0.164\pm0.001$, and
-$0.027\pm0.0003$: a $15.0\pm0.1\times$ reduction at $k{=}4$. The
-reduction is not a feature of that one deadline: the per-seed ratio of
-the single-copy to the four-copy violation probability rises
-monotonically from $1.9\times$ at $d{=}1.1P$ through $7.7\times$ at
-$1.4P$ to $35\times$ at $1.6P$ and $119\times$ at $1.7P$, as
-$(G-r)^{3}$ dictates. The $99$th percentile $T_s+P+G-P(0.01)^{1/k}$
-evaluates to $1.895P$ ($k{=}1$) and $1.589P$ ($k{=}4$), against
-simulated $1.895\pm0.0001\,P$ and $1.589\pm0.001\,P$. For a renewal
-segment the single-copy tail is immediate from \eqref{eq:renewal}:
-$\Pr(\OPAoI>d)=\Pr(V>d-T_s)$. The mean alone therefore understates the
-value of replication; the policy \eqref{eq:policy} extends to a deadline
+Fig.~\ref{fig:ccdf}) matches \eqref{eq:tailcf}
+pointwise: at a deadline of $1.5P$ (with $T_s{=}0.005P$) the closed
+form gives
+$0.405^{k}=0.405,\,0.164,\,0.027$ for $k{=}1,2,4$, against simulated
+$0.405\pm0.001$, $0.164\pm0.001$, and $0.0270\pm0.0003$, a
+$(15.0\pm0.1)\times$ reduction at $k{=}4$, and the $99$th percentile is
+$1.895P$ ($k{=}1$) and $1.589P$ ($k{=}4$) in both (Supplementary
+Note~\SMtail{}). The mean alone therefore understates the value of
+replication; the policy \eqref{eq:policy} extends to a deadline
 constraint by minimizing $\mathcal{A}$ subject to
 $\Pr(\PAoIper>d)\le\epsilon$, with the left side evaluated by
-\eqref{eq:tailcf} rather than by simulation. Like the gain profile,
-\eqref{eq:tailcf} is an average over the unknown firing phase
-(Section~\ref{sec:model}).
+\eqref{eq:tailcf}.
 
 \input{datafigs/ccdf}
 
 \paragraph*{Comparison with a RUCoP-style MDP core}
-RUCoP/CGR-UCoP casts routing under \emph{uncertain} contact plans as an
-MDP that maximizes delivery probability for a copy budget. Rather than
-reproduce the full CGR-UCoP pipeline, we implemented its decision core,
-a RUCoP-style holder-set backward induction over the time-ordered
-contacts that budgets transmissions and is validated against the closed
-form $1-(1-q)^k$ on a symmetric plan. We solved it on one heterogeneous
-uncertain diamond to obtain a delivery-versus-copies frontier (an
-illustrative instance, not a benchmark-scale reproduction). The two
-approaches are complementary. The MDP answers \emph{which} routes
-maximize delivery and is energy-blind, so its optimum operates at the
-budget ceiling $k{=}K_{\max}$; our policy answers \emph{how many}
-copies the energy budget warrants. The frontier is concave, as it must be for
-independent parallel routes taken in order of reliability, so copies
-beyond the knee buy little delivery: at $k^\ast{=}2$ our policy
-attains $94.7\%$ of the MDP's delivery for $40\%$ of the energy (the exact
-percentages are instance-specific; the concavity, not the number, is the
-point). The two compose: the MDP's route set under our degree cap is
-the natural energy-aware extension of CGR-UCoP. Concretely, the
-integration is: CGR (or CGR-UCoP) returns, per bundle, its candidate
-routes ordered by best-case delivery time; the policy consumes the
-first $k_{\mathrm{pol}}$ entries, or the $k_{\mathrm{pol}}$-subset chosen
-by the phase-aware placement procedure when route-success estimates are
-available; and RUCoP's holder-set computation, if used, is run with its
-copy budget set to $k_{\mathrm{pol}}$ instead of to a confidence target.
-Section~\ref{sec:sim} evaluates E-CGR, RUCoP, and both compositions
-side by side on one instance.
+RUCoP/CGR-UCoP (Section~\ref{sec:related}) maximizes delivery
+probability for a given copy budget and is energy-blind, so its optimum
+operates at the budget ceiling $k{=}K_{\max}$; our policy supplies the
+budget. We solved a reimplemented
+RUCoP-style decision core on one heterogeneous uncertain diamond (an
+illustrative instance, not a benchmark-scale reproduction;
+Supplementary Note~\SMrucop{}): on this instance two copies reach
+$94.7\%$ of the delivery probability of the full budget of five, for
+$40\%$ of the energy. The proposed integration is: CGR (or CGR-UCoP)
+returns, per bundle, its candidate routes ordered by best-case delivery
+time; the policy consumes the first $k_{\mathrm{pol}}$ entries, or the
+$k_{\mathrm{pol}}$-subset chosen by the phase-aware placement procedure
+when route-success estimates are available; and RUCoP's holder-set
+computation, if used, is run with its copy budget set to
+$k_{\mathrm{pol}}$ instead of to a confidence target. This composition
+is evaluated only on one synthetic single-hop instance
+(Section~\ref{sec:sim}), not in the multi-hop setting RUCoP addresses.
 
 \paragraph*{Robustness to contact-prediction error}
-Contact plans are predictions. We model their reliability by the same
-per-copy success probability $q$ as above: each committed copy's
-predicted contact materializes w.p.\ $q$, with energy spent on the
-commit regardless (a copy sent to a missed contact is wasted). A natural
+Contact plans are predictions; we model their reliability by the
+per-copy success probability $q$ of Proposition~\ref{prop:uncertain},
+with energy spent on the commit regardless. A natural
 intuition is to reserve energy under uncertainty and use $\lfloor
-q\eta\rfloor$ copies. Our experiments show the opposite: the
-PAoI-optimal degree stays at the no-starvation degree
-$\lfloor\eta\rfloor$ for every $q\in[0.4,1]$ (here $\eta$ is set so
-$\lfloor\eta\rfloor$ is the model optimum), because extra copies hedge
-missed contacts through the order statistic over which copies
-materialize. The rule therefore degrades gracefully ($+19\%$ $\PAoIper$ as $q$
-falls to $0.4$), whereas the reserve heuristic under-replicates and is
-counterproductive ($+50\%$ $\PAoIper$ at $q{=}0.4$). In the tested
-regime, with independent per-copy materialization and energy spent
-regardless, replication rather than a smaller copy budget is the right
-response to prediction uncertainty; this is now also a
-\emph{prediction} of Proposition~\ref{prop:uncertain} rather than only
-an observation. With correlated failures, asymmetric route
-probabilities, or route-dependent energy costs the optimal response can
-differ, and the $q$-model would need the corresponding generalization
-(experiment E19 in Section~\ref{sec:sim} tests the correlated-failure
-case). The converse also deserves stating for deployments. Whether the
+q\eta\rfloor$ copies. In the tested configuration, where $\eta$ is set so that
+$\lfloor\eta\rfloor$ is the model optimum, the opposite holds: the
+best fixed degree stays at $\lfloor\eta\rfloor$ for every
+$q\in[0.4,1]$, because extra copies hedge missed contacts. The rule degrades gracefully ($+19\%$ $\PAoIper$ as $q$
+falls to $0.4$), whereas the reserve heuristic under-replicates
+($+50\%$ at $q{=}0.4$). Proposition~\ref{prop:uncertain}
+predicts this ordering, since the experiment is an exact instance of its
+i.i.d.\ model (at $\eta{=}6$ and $q{=}0.4$,
+$\mathcal{A}_{0.4}(6)=0.28P$ versus $\mathcal{A}_{0.4}(2)=0.93P$); the
+simulated means are single long runs without across-seed intervals and
+agree with the formula. The converse also matters. Whether the
 degree falls as uncertainty vanishes depends on the gain profile, which
 must be that of the placement in use. Under phase-agnostic placement
 the profile $g_k$ remains, and \eqref{eq:objq} at $q{=}1$ reduces to
@@ -2025,163 +1862,195 @@ h^{\mathrm{ord}}_k(q)=\frac{1}{s_k}\sum_{i=1}^{k}q(1-q)^{i-1}\,
 \E\bigl[R_{(i)}\bigr],
 \end{equation}
 with $R_{(i)}$ the $i$-th smallest of the $K_{\max}$ candidate
-residuals (the delivered copy is the earliest survivor). At $q{=}1$
+residuals (the delivered copy is the earliest survivor). For this
+profile the two-candidate structure needs no increment condition
+(Supplementary Note~\SMpolicy{}). At $q{=}1$
 this profile is flat in $k$, so all degrees up to $\lfloor\eta\rfloor$
 tie and a single copy is energy-optimal, the oracle tie of
 Remark~\ref{rem:uncertainty}; at $q{=}2/3$ it selects the
-same degree as \eqref{eq:policy} at every energy level of the
-matched-budget experiment of Section~\ref{sec:sim}. Better prediction
-of both outcomes and phases is thus a substitute for replication,
-provided the objective is evaluated with the profile of the placement
-in use.
+same degree as \eqref{eq:policy} run with the lossless objective
+\eqref{eq:obj}, at every energy level of the matched-budget experiment
+of Section~\ref{sec:sim}. Better prediction
+of both outcomes and phases is thus a substitute for replication.
+
+\paragraph*{Beyond one fixed degree: a bound for degree policies}
+The rule \eqref{eq:policy} sends the same number of copies with every
+update. A policy may instead choose the degree of each update from the
+battery state, firing fewer copies when the battery is low or one more
+when it is full, as the adaptive baselines of Section~\ref{sec:sim} do.
+
+\begin{proposition}[Degree-mixing bound]\label{prop:mixing}
+Consider the lossless ($q{=}1$) fixed-cadence model of
+Section~\ref{sec:r3} with the phase-agnostic profile $g_k$, and any
+policy that at each firing epoch launches $K\in\{0,1,\dots,K_{\max}\}$
+copies as a function of the battery and harvest history (not of the
+copies' contact phases), with a stationary and ergodic degree sequence.
+Let $\bar g$ be the piecewise-linear interpolation of $k\mapsto g_k$ on
+$[1,K_{\max}]$. Then, for every battery capacity,
+\begin{equation}\label{eq:mixbound}
+\E[\PAoIper]\;\ge\;P\max\Bigl(1,\frac{1}{\eta}\Bigr)
++\bar g\bigl(\operatorname{clip}(\eta,1,K_{\max})\bigr)+T_s .
+\end{equation}
+For $\eta\le1$, for integer $\eta$, and for $\eta\ge K_{\max}$ the right
+side is the large-battery value of the rule \eqref{eq:policy}, which is
+therefore optimal among all such policies in the large-battery limit.
+For non-integer $\eta\in(1,K_{\max})$ no fixed degree attains the
+bound even in that limit, whereas a policy that fires
+$\lfloor\eta\rfloor$ or $\lceil\eta\rceil$ copies approaches it as the
+battery grows (for harvest with a finite exponential moment). For
+Poisson harvest the bound is not attained at any finite battery.
+\end{proposition}
+\begin{proof}[Proof (outline)]
+Let $p$ be the long-run fraction of epochs that fire and
+$m=\E[K\mid K\ge1]$ the mean degree of a fired update; energy
+conservation gives $pm\le\eta$. A fired update's peak is
+$JP+R_{\min,K}+T_s$ with $\E[J]=1/p$. The residuals are independent of
+the battery, since the policy does not see the phases, so
+$\E[R_{\min,K}]=\E[g_K\mid K\ge1]\ge\bar g(m)$ by Jensen's inequality,
+$g_k$ being convex in $k$. With $p\le\min(1,\eta/m)$ this gives
+$\E[\PAoIper]-T_s\ge P\max(1,m/\eta)+\bar g(m)$. The right side
+decreases in $m$ for $m\le\eta$ and increases for $m\ge\eta$, because
+$g_k-g_{k+1}<g_k\le P/(k{+}1)<P/\eta$ when $k{+}1>\eta$, so its minimum
+is at $m=\operatorname{clip}(\eta,1,K_{\max})$, which gives
+\eqref{eq:mixbound}. At non-integer $\eta$ the two-level rule that
+sends $\lceil\eta\rceil$ copies when the battery is at least half full
+and $\lfloor\eta\rfloor$ otherwise (skipping when it holds less)
+approaches the bound geometrically in $B$, by a drift argument.
+Supplementary Note~\SMmixbound{} gives both proofs in full.
+\end{proof}
+
+How closely a finite battery approaches the bound is computable: the best battery-feedback degree
+policy solves a fractional Markov decision problem on the battery
+state, which we solve exactly (\texttt{check\_mixing\_exact.py};
+$\delta{=}0.1$, $K_{\max}{=}4$; Supplementary Table~\SMtabexact{}). At $\eta{=}1.72$ the optimum exceeds
+the bound by $4.4\%$, $1.1\%$, $0.12\%$, and $0.003\%$ at
+$B=4,8,16,32$; the approach is slower at integer $\eta$, and no policy
+falls below the bound in any case computed. Three consequences follow.
+First, the
+optimality of \eqref{eq:policy} is a statement about fixed degrees:
+between integers the best fixed degree is up to $9.1\%$ staler than the
+bound at $\delta{=}0.1$ (at $\eta\approx1.72$, the rule's first decision
+boundary). Second,
+the policy that closes the gap uses the same two candidate degrees, so
+the threshold structure is unchanged; the source alternates between
+them instead of committing to one. Third,
+the bound does not account for the partial-firing baselines of
+Section~\ref{sec:sim}, which improve on the rule by $1.4$--$2.7\%$ at
+integer $\eta$ with a twelve-copy battery and route faults: that gain
+is a finite-battery effect outside the hypotheses of
+\eqref{eq:mixbound}. In the lossless model at $B{=}64$ the rule is
+$0.6$--$0.7\%$ above the bound at integer $\eta\le4$ and the exact optimum
+$0.1$--$0.5\%$ above it (exact computation).
+
+The bound has two limits of scope. It covers policies that do not use
+the copies' contact phases: a plan-aware source that places one copy on
+the earliest of the $K_{\max}$ routes attains the residual
+$g_{K_{\max}}$ at the cost of one copy. And it is proved for lossless
+routes only. Under independent per-copy success $q<1$, a stationary
+degree sequence that is independent of the route outcomes has mean peak
+$(P+\E[H_K])/\E[s_K]+T_s$ with $H_k=s_kh_k(q)$, to be minimized over
+the distribution of $K$ subject to $\E[K]\le\eta$. This
+linear-fractional program is solved by a mixture of at most two
+degrees (Supplementary Note~\SMmixbound{}, Supplementary
+Table~\SMtabq{}), and at $\delta{=}0.1$ the best
+fixed degree is up to $11.1\%$, $13.4\%$, and $12.2\%$ staler than the
+best mixture at $q=0.9$, $2/3$, and $0.4$ ($14.7\%$ at $\delta{=}0.3$,
+$q{=}2/3$). The difference is again zero at integer $\eta$. These
+figures are not bounds, since a policy may also react to route
+outcomes. We keep the fixed-degree rule as the object of analysis
+because its objective is exact and its optimum is in closed form; the
+two-level rule has been evaluated in the model only.
 
 % =====================================================================
-\section{Numerical Validation}\label{sec:sim}
-Validation follows a two-tier plan, closed by a reference-implementation
+\section{Numerical Evidence}\label{sec:sim}
+The evidence comes in two tiers, closed by a reference-implementation
 cross-check, on the reference scenarios S1--S3 of
 Section~\ref{sec:model}. Tier~1 is \emph{model-exact}: a Monte Carlo
 simulator that implements the stochastic model of
 Section~\ref{sec:model} directly (gating, batteries, copies, and
 faults exactly as specified, with no protocol stack), so a discrepancy
 with a closed form isolates a derivation error rather than a protocol
-effect. It confirms the closed forms over the parameter sweeps (duty
-cycle $\delta$, replication degree $k$, energy adequacy $\eta$, battery
-capacity $B$). Tier~2 is \emph{DTN-realistic}: a stack with Bundle
-Protocol and Contact Graph Routing (\texttt{dtnsim}~\cite{fraire2017dtnsim},
+effect. Agreement in Tier~1 verifies the analysis of the model;
+it is not evidence that the model describes a real network. Tier~2 is a
+\emph{protocol-level} simulation: a BP/CGR stack (dtnsim~\cite{fraire2017dtnsim},
 the public contact-plan simulator of the RUCoP/CGR-UCoP lineage), extended with a custom
-energy-harvesting battery module and a CGR-native $k$-copy router, runs
-the representative scenarios and compares single-copy CGR against CGR
-replication under an energy budget; a discrepancy there can also come
-from the stack (route recomputation, convergence-layer timing). E-CGR-
-and RUCoP-style decision rules are reimplemented and compared in the
-Tier-1 harness below, and a RUCoP-style MDP core is compared on an
-illustrative instance in Section~\ref{sec:policy}. Each theoretical
-claim maps to one experiment with a quantitative pass criterion: the
-mixed residual law and the quadratic-mean/linear-peak divergence of
-Theorem~\ref{thm:r1}; the fixed-plan mixing approximation and its
-phase-locking failure mode (Remark~\ref{rem:fixedmix}); the
-Gini-dispersion replication gain and its collapse for same-bottleneck
-copies (Theorem~\ref{thm:r2}); the unimodal objective and threshold
-$\kstar$ with monotonicity and saturation (Theorem~\ref{thm:r3}); and
-the work-conservation firing fraction with the finite-battery correction
-and its downward pressure on $\kstar$ (Lemma~\ref{lem:work}).
+energy-harvesting battery module and a CGR-native $k$-copy router; a
+discrepancy there can also come
+from the stack (route recomputation, convergence-layer timing). Its
+plans are small and synthetic (one to three relays, or one three-hop
+chain), and it corroborates a subset of the results. No experiment in
+this paper is a validation in a realistic multi-hop DTN with
+distributed relay batteries.
 
 \paragraph*{Software, seeds, and hardware}
-Tier~1 is a stdlib-only Python simulator (Python 3.10--3.12 tested in
-continuous integration; no third-party packages). Tier~2 uses the public dtnsim (\url{github.com/lggaray/dtnsim}, commit
-\texttt{a9cf3fc6}) on OMNeT++~5.7.1, with our energy
-module and $k$-copy router applied as patches shipped with the artifact.
-Contact plans are static ION-format plans (one \texttt{a contact} line
-per window with start, end, endpoints, and rate); CGR (dtnsim's
-\texttt{cgrModel350}) computes routes per bundle at its forwarding event
-and recomputes when a fault blocks the chosen next hop; relay faults are
-dtnsim's native exponential ON/OFF process (S2). Real-ephemeris plans
-are propagated with Skyfield~1.48 from CelesTrak two-line elements whose
-SHA-256 is recorded in the artifact. The ION cross-check ran
-ION-DTN~4.1.4 (BPv7) with two nodes on one Ubuntu~24.04 LTS virtual
-machine (Intel Core i9-12900K host, User Datagram Protocol (UDP)
-convergence layer over loopback), so the reported dispatch lag is a
-software quantity, not a radio one. Seeds are fixed in each script, so
-every reported simulation number can be regenerated from the artifact
-(bit for bit on the same Python minor version; the ION run, which
-executes in real time, is reproducible only statistically), and the
-Tier-2 raw result files record the seed of each run. Seed counts are
-$8$--$20$ for the Tier-1 sweeps (the measured firing fractions reported
-with E11 come from one seed) and, for Tier~2, ten for the two-relay,
-unified, and heterogeneous-chain experiments, five for the atomic
-experiment, and three for the capacity experiment; the Tier-2
-residual-law, relay, renewal, and ephemeris results and the ION run are
-single runs on one contact plan each. The repository README documents
-installation, environment setup, and the command that regenerates each
-figure, and a frozen copy of the reported dataset ships alongside for
-comparison.
+Tier~1 is a stdlib-only Python simulator. Tier~2 uses dtnsim
+(\url{github.com/lggaray/dtnsim}, commit \texttt{a9cf3fc6}) on
+OMNeT++~5.7.1, with our two modules applied as patches; the ION
+cross-check ran ION-DTN~4.1.4 (BPv7) with two nodes on
+one virtual machine. Seeds are fixed in each script, so every reported simulation
+number can be regenerated from the artifact: the Tier-1 numbers bit for
+bit on the same Python minor version, the Tier-2 numbers to within seed
+noise on the pinned simulator, and the ION run, which executes in real
+time, only statistically. Seed counts are $8$--$20$ for the Tier-1
+sweeps and three to ten for Tier~2; the Tier-2 residual-law, relay,
+renewal, and ephemeris results and the ION run are single runs on one
+contact plan each (Supplementary Note~\SMsetup{} gives the details).
 
 \paragraph*{Statistical conventions}
 Each reported mean from a multi-seed experiment is the across-seed mean
-of independent replications. An interval quoted after $\pm$ is a $95\%$
-Student-$t$ confidence interval (CI) over seeds unless it is stated to
-be a standard deviation.
-Curves compared across degrees $k$ (e.g.\ Fig.~\ref{fig:policy}) use
-the same seed set for every $k$, so differences between curves are
-paired. ``Matches to $x\%$'' denotes the maximum, over the sweep, of the
-relative absolute difference $|\text{simulated}-\text{model}|/\text{model}$
-between the across-seed mean and the closed form; each experiment's
-pass criterion is stated in its script and in the artifact's validation
-matrix (for example, $2\%$ for the uncertainty objective). Seed counts
-were not derived from a power calculation; the precision they achieved
-is as follows. Intervals are recorded for the
-residual-law sweeps (half-width at most $0.13\%$ of the mean), for the
-work-conservation, matched-budget, adaptive-baseline, route-set, and
-CGR-family experiments (at most $0.6\%$), for the bursty-fault
-experiment (at most $1.2\%$), and for the tail and order-preservation
-experiments (Fig.~\ref{fig:ccdf}). The remaining Tier-1 experiments
-record across-seed means only, among them the policy, threshold,
-ceiling, finite-battery, bursty-harvest, renewal, uncertainty,
-phase-mixing, and two-copy-gain sweeps; their conclusions are locations of minima or agreements
-with closed forms, and in the policy sweep the optimum is separated
-from the runner-up by at least $3.3\%$ of the mean, well above the
-intervals of the comparable experiments. For Tier~2, half-widths are at
-most $1.2\%$ in the unified and atomic experiments; the two-relay
-comparison is reported through paired per-seed differences, and the
-capacity experiment, which has three seeds, through per-seed ratios.
-Quantiles are across-seed means of per-seed quantiles with their own
-interval.
+of independent replications, and an interval quoted after $\pm$ is a
+$95\%$ Student-$t$ confidence interval (CI) over seeds unless it is
+stated to be a standard deviation. Curves compared across degrees $k$
+use the same seed set for every $k$, so differences between curves are
+paired. ``Matches to $x\%$'' denotes the maximum, over the sweep, of
+$|\text{simulated}-\text{model}|/\text{model}$ between the across-seed
+mean and the closed form.
+
+Seed counts were fixed in advance, not derived from a power
+calculation; we therefore report what each design could resolve
+(\texttt{check\_resolution.py}). For each of
+the $113$ comparisons between two schemes for which across-seed
+intervals or per-seed values are recorded ($13$ groups of experiments),
+the script gives the difference with its $95\%$ interval and the
+minimum difference detectable at a two-sided $5\%$ level with $80\%$
+power. No adjustment for multiple comparisons is applied. A
+difference is stated as a finding only where its interval excludes
+zero, and is otherwise called a tie. The Tier-1 comparisons resolve
+differences of $0.02$--$1.9\%$ of the mean; in Tier~2 the atomic
+experiment resolves $0.1$--$0.6\%$, the unified experiment
+$1.8$--$3.5\%$, and the two-relay and relay-battery comparisons, whose
+per-seed plans differ, only $1.3$--$48\%$. Two resolved differences are
+marginal and would not survive a multiplicity correction (two copies
+staler than one by $21\pm20\%$ at one energy level of the two-relay
+comparison, and the $32$-copy relay battery staler than no energy
+constraint by $8.1\pm6.0\%$, both paired differences of means). \emph{Not} resolved are $25$ comparisons, among them one copy against
+two on every fault-free two-route plan, two against three copies at
+$\eta{=}3$ under bursty faults, and the affordable degrees of the
+unified Tier-2 experiment (figures with that experiment below).
+Supplementary Note~\SMsetup{} lists the resolved and the
+unresolved comparisons, the two experiments the script does not cover,
+and where intervals are recorded.
 
 \paragraph*{Tier-1 results}
-Table~\ref{tab:tier1} is the audit trail of the first tier: each row
-names an analytical claim, the statistic its experiment computes, and
-the outcome against the pass criterion (time normalized to $P{=}1$;
-seed counts and conventions as above). All rows pass, and the text
-discusses only those whose outcome is more than a plain match. The
-\emph{ceiling} branch flips exactly at the analytic crossover of
-\eqref{eq:ceiltest} ($\delta{=}0.1$ on $[3,4]$: simulated flip between
-$\eta{=}3.8$ and $3.9$, $\eta^\star{=}3.824$), so the extra copy is
-taken precisely when its gain repays the added starvation. The
-bursty-harvest row is the policy's measured \emph{failure boundary}
-(Fig.~\ref{fig:e15}): the threshold and the work-conservation identity
-survive Markov-modulated harvest up to a mean dwell of ten periods
-(correlation moves the 99th percentile at $\kstar$ from $1.78P$ to
-$3.07P$, the Markov-renewal effect anticipated in
-Section~\ref{sec:r3hard}), but from
-a mean dwell of $20$ periods the optimum retreats to $k{=}2$ and stays
-there through dwell $100$ (by a margin of $1.2\%$ at dwell $20$, growing
-to $5.5\%$ at dwell $50$ and $7.5\%$ at dwell $100$; these sweeps record
-means only), the regime where a mean-based set-point
-should yield to regime-aware adaptation (cf.\
-Section~\ref{sec:policy}).
+Supplementary Table~\SMtabtrace{} is the audit trail of the first
+tier. Every row with a pass criterion passes; the bursty-harvest, bursty-fault, and estimator rows are
+descriptive, as are the comparative and protocol-level experiments (the
+artifact's validation matrix marks which is which). In the
+\emph{ceiling}-branch experiment (E14; $\delta{=}0.1$, $\eta\in[3,4]$)
+the simulated optimum flips between $\eta{=}3.8$ and $3.9$, which
+brackets the analytic crossover $\eta^\star{=}3.824$ of
+\eqref{eq:ceiltest}. The
+bursty-harvest experiment (E15, Fig.~\ref{fig:e15}) gives the policy's
+measured \emph{failure boundary}: from a mean dwell of $20$ periods
+three copies are staler than two, by $1.0\pm0.2\%$, $5.3\pm0.3\%$, and
+$7.3\pm0.3\%$ at dwells $20$, $50$, and $100$ (paired twelve-seed
+replication in E21; E15 itself records means only), the
+regime where a mean-based set-point should yield to regime-aware
+adaptation.
 
-\begin{table}[t]
-\caption{Tier-1 traceability: analytical claim $\to$ model-exact check.}
-\label{tab:tier1}
-\centering
-\renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{3pt}
-\footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.315\columnwidth}>{\raggedright\arraybackslash}p{0.315\columnwidth}}
-\hline
-Claim & Check & Outcome \\
-\hline
-Residual law, Thm~\ref{thm:r1} & KS to mixed law; mean/peak exponents in $(1{-}\delta)$ & KS $0.002$; slopes $1.98/1.00$ (Fig.~\ref{fig:r1}) \\
-Fixed-plan mixing, Rem.~\ref{rem:fixedmix} & phase KS-to-uniform, corr.; commensurate control & $0.001$, $|\text{corr.}|{=}0.002$; locked: KS $0.89$ \\
-Two-copy gain, Thm~\ref{thm:r2} & Gini identity; ratio $\tfrac23(1{-}\delta)$; same-bottleneck & matched (Fig.~\ref{fig:r2gain}); zero gain \\
-Threshold, \eqref{eq:kstar}, Thm~\ref{thm:r3} & unimodality; staircase, saturation & argmin brackets $\eta$ (Figs.~\ref{fig:r3unimodal},~\ref{fig:r3kstar}) \\
-Ceiling branch \eqref{eq:ceiltest} & fine $\eta$-sweep on $[3,4]$ & flip at $\eta^\star{=}3.824$ \\
-Work cons., Lem.~\ref{lem:work} & $k\peff{=}\eta{-}L$; $k{=}1$ P--K law; Poisson vs.\ deterministic & $\le\!1.2{\times}10^{-4}$; distribution-free; $\peff(1){=}\eta$ \\
-Finite $B$, Sec.~\ref{sec:r3hard} & $\kstar$ vs.\ $B$ (E11); exact chain & $4\to2$ as $B$: $64\to4$ ($\eta{=}4$); chain reproduces every point \\
-Bursty harvest (E15) & Markov-modulated dwell sweep, $\eta{=}3$ & $\kstar$ invariant to dwell $10$; wc $\le\!3.1{\times}10^{-4}$; $k{=}2$ from dwell $20$ (Fig.~\ref{fig:e15}) \\
-Renewal laws \eqref{eq:renewal},\newline\eqref{eq:invcond} & det., jitter, exp., Pareto; inversion threshold & $\E[R]$ within $1\%$; crossing matched (Fig.~\ref{fig:inversion}) \\
-Uncertainty, Prop.~\ref{prop:uncertain} (E18) & \eqref{eq:objq} vs.\ sim over $q{\times}k{\times}\eta$ & within $0.7\%$; optimum equals the rule's choice \\
-Bursty faults (E19) & Markov route faults, dwell $1.5$--$75$ & means move $<1.3\%$; optimum in or tied with candidate set \\
-Order preservation (E20) & S3 chain, first-in-first-out segments, two cadences & zero inversions (structural); $\E[Z]{+}\E[Y]$ exact to $0.03\%$ \\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph*{Tier-2 results (DTN-realistic CGR)}
-We reproduce the findings in dtnsim, a Bundle Protocol / Contact Graph
-Routing simulator of the CGR lineage, over the same scenarios with a
-custom energy-harvesting battery module. Result~1: routing periodic
-status updates over a real contact plan yields a mean delivery delay of
+\paragraph*{Tier-2 results (protocol-level CGR simulation)}
+Result~1: routing periodic
+status updates over the S1 contact plan yields a mean delivery delay of
 $2453.9$\,s against the closed-form $\E[R]{=}2454.1$\,s, and the
 delay histogram reproduces the full mixed residual law (atom plus uniform
 slab). Result~2: for a two-segment relay, the end-to-end latency standard
@@ -2190,24 +2059,22 @@ under incommensurate segment periods (independence) but collapses toward
 $\sqrt{\operatorname{Var}R_1}$ under commensurate periods (phase locking),
 supporting the fixed-plan mixing approximation of
 Remark~\ref{rem:fixedmix} and demonstrating its phase-locking failure
-mode (the random-offset mixing property remains the exact
-result). The renewal residual
+mode. The renewal residual
 law \eqref{eq:renewal} holds within $0.5\%$ across gamma contact-gap
-laws with $\mathrm{CV}$ of $0.48$, $1.04$, and $1.88$, and the AoI/PAoI
+laws with $\mathrm{CV}$ of $0.48$, $1.04$, and $1.88$, and the AoI/OPAoI
 inversion (Remark~\ref{rem:inversion}) is absent at the two lower values
 and present at the highest, consistent with \eqref{eq:invcond}; this
 grid is too coarse to locate the threshold, which the Tier-1 sweep does
 (Fig.~\ref{fig:inversion}). Result~3, starvation side: the threshold's
-over-replication penalty is validated in the DTN stack with
-\emph{update-atomic} all-or-nothing admission (launch $k$ copies iff
-the battery holds $k$ units, else skip the whole update) on a
+over-replication penalty is reproduced in the simulated stack with
+\emph{update-atomic} all-or-nothing admission (Section~\ref{sec:r3}) on a
 fault-free three-relay staggered diamond with a six-copy source battery
 (Fig.~\ref{fig:r3atomic}).
 With one update every $\GEN{=}1.062P$, admitted fractions match
 $\min\bigl(1,\eta\,\GEN/(kP)\bigr)$ to within $0.7\%$ at every
 $(\eta,k)$, and over-replication is punished as \eqref{eq:obj}
-predicts: at $\eta{=}1$, $k{=}3$ skips two of three updates and its
-peak age is $2.7\times$ single-copy's. The same experiment exhibits
+predicts: at $\eta{=}1$, $k{=}3$ admits $35\%$ of updates, skipping
+about two of three, and its peak age is $2.7$ times that of a single copy. The same experiment exhibits
 Remark~\ref{rem:uncertainty} in dtnsim's CGR: fault-free, higher
 degrees \emph{tie} (never strictly win) once $\eta\ge k$.
 
@@ -2215,461 +2082,477 @@ degrees \emph{tie} (never strictly win) once $\eta\ge k$.
 
 \paragraph*{Two-relay plan under faults}
 On the two-relay instance of S2, with relay faults and a
-per-transmission source energy gate, updates are generated every
-$\GEN{=}300$\,s (about $19$ per period), so the energy axis is the
-adequacy per update, $\eta_{\mathrm{g}}=\lambda_e\GEN/e$, not the
-per-period $\eta$ of Section~\ref{sec:r3}. Against dtnsim's stock
-single-copy router, our $k$-copy router at $k{=}2$ gives a mean $\OPAoI$
-$5.9$--$6.5$ times lower at every energy level when the source battery
-holds five copies. A controlled comparison (ten seeds, our router in
-both arms at one and two copies, source batteries of five and $32$
-copies) shows that this ratio is not a hedging gain. With the same
-router the single-copy results are identical, seed for seed, to the
-stock router's ($8.9P$ at $\eta_{\mathrm{g}}{=}0.6$), so the router is
-not the cause. With the $32$-copy battery the energy levels fall into
-three cases. At $\eta_{\mathrm{g}}{=}1.5$ and $2$, below the two copies'
-energy demand, two copies are staler by $0.49P$ and $0.46P$ (paired
-per-seed differences, $95\%$ CIs excluding zero): the starvation side
-of the threshold. At $\eta_{\mathrm{g}}{=}3$ and $6$, where energy
-suffices, a single copy at $0.71P$ is as fresh as two or fresher (by
-$0.15\pm0.14P$ and $0.05\pm0.11P$). Only at the lowest level,
-$\eta_{\mathrm{g}}{=}0.6$, and with the five-copy battery does the large
-ratio remain; there the source cannot keep up with its own updates,
-delivery is incomplete in both arms, and the ratio reflects a standing
-backlog rather than the order-statistic hedge. The absence of a hedge
-has a structural cause in this plan. Each relay's uplink and downlink
-contacts share the same windows (a bent pipe), so a faulted relay
-almost never holds a committed bundle; the bundle waits at the source,
-CGR re-routes it, and a single copy already attains the minimum over
-the relays. This is the $q\to1$ limit of \eqref{eq:hord}, not the
-fault-free oracle tie, and exhibiting a hedge in the stack would need a
-plan in which a stall strands a copy already in flight. We report this
-experiment in the text only (\texttt{run\_r3\_cgr\_control.sh}); the
-hedge as a function of the per-pass success $q$ is computed
-model-exactly in the matched-budget comparison below.
+per-transmission source energy gate, our $k$-copy router at $k{=}2$
+gives a mean $\OPAoI$ $5.9$--$6.5$ times lower than dtnsim's stock
+single-copy router when the source battery holds
+five copies. A controlled comparison (ten seeds, our router in both
+arms, source batteries of five and $32$ copies; Supplementary
+Note~\SMtworelay{}) shows that this ratio is not a hedging gain: it remains
+only where the source cannot keep up with its own updates (about $19$
+per period, against a five-copy battery), and with the
+$32$-copy battery and sufficient energy a single copy is as fresh as
+two or fresher. Each relay's uplink and
+downlink contacts share the same windows (a bent pipe), so a faulted
+relay almost never holds a committed bundle; the bundle waits at the
+source, CGR re-routes it, and a single copy already attains the minimum
+over the relays, the $q\to1$ limit of \eqref{eq:hord}. Exhibiting a
+hedge in the stack would need a plan in which a stall strands a copy
+already in flight.
 
 \paragraph*{Unified experiment: one topology, one admission rule, both
 metrics}
 Because the preceding experiments varied the metric and the admission
-mechanism together with the question, we close Tier-2 with a single
-experiment holding everything fixed: the three-relay staggered diamond
-with a six-copy source battery, update-atomic all-or-nothing admission, relay faults \emph{on}
+mechanism together with the question, we close Tier~2 with a single
+experiment (E16) holding everything fixed: the setup of the atomic
+experiment (Fig.~\ref{fig:r3atomic}) with relay faults \emph{on}
 (availability $2/3$), sweeping $k\in\{1,2,3\}\times
-\eta\in\{1,2,3,6\}$ ($10$ seeds) and reporting $\OPAoI$, per-update
-$\PAoIper$, mean delay, delivered/admitted counts, and energy per
-update ($=ke$) side by side. The two peak metrics agree on every
+\eta\in\{1,2,3,6\}$ (ten seeds) and reporting $\OPAoI$ and per-update
+$\PAoIper$ side by side. The two peak metrics agree on every
 ordering. The starvation side is large and statistically unambiguous:
 every degree above $\eta$ is penalized ($k{=}3$ at $\eta{=}1$: $+144\%$;
 $k{=}2$ at $\eta{=}1$: $+71\%$; $k{=}3$ at $\eta{=}2$: $+33\%$), so the
-freshness-optimal degree is at most $\lfloor\eta\rfloor$ at every energy
+freshest tested degree is at most $\lfloor\eta\rfloor$ at every energy
 level. Among the degrees that energy affords, the means are ordered as
-the theory predicts ($-0.6\%$ and $-0.8\%$ for the second copy in
-$\OPAoI$ and $\PAoIper$, and a further $-0.2$ to $-0.3\%$ for the
-third), but the paired
-per-seed differences are within noise ($-44\pm131$\,s for the second
-copy and $-16\pm98$\,s for the third, against a mean of
-$7.4\times10^{3}$\,s). The experiment is therefore consistent with
-$\min(K_{\max},\lfloor\eta\rfloor)$ without resolving it. The reason
-the hedge is small is itself informative: dtnsim's faults are
-\emph{stall-type} (a faulted relay pauses, CGR re-routes, no bundle is
-lost; delivery stays $100\%$), and in this three-relay staggered plan
-re-routing recovers most stalls, so the hedge shrinks to the few updates
-that a fault strands mid-pass. The value of replication is set by how
-often a fault becomes a per-pass loss given the plan's
+the theory predicts, but the paired
+per-seed differences are within noise (in $\PAoIper$, $-0.8\pm1.8\%$
+for the second copy and
+$-0.3\pm1.3\%$ for the third; Supplementary Note~\SMunified{}), and
+with ten seeds the design could have detected
+only differences of $2.5\%$ and $1.8\%$. The experiment is therefore
+consistent with $\min(K_{\max},\lfloor\eta\rfloor)$ without resolving
+it, and we draw no conclusion from it about the benefit of the
+additional copies. A hedge too small to resolve is what the fault type
+leads one to expect. dtnsim's faults are
+\emph{stall-type} (S2; CGR re-routes and delivery stays $100\%$), and in this three-relay staggered plan
+re-routing can recover a stalled copy, so only an update that a fault
+strands mid-pass can benefit from a second one. The value of replication
+is set by how often a fault becomes a per-pass loss given the plan's
 alternatives, that is, by the effective $q$ of
-Proposition~\ref{prop:uncertain}, which is close to one here. Tier~2
-thus corroborates the starvation side of the threshold.
+Proposition~\ref{prop:uncertain}. We did not measure it; complete
+delivery is consistent with a value close to one. Of the threshold,
+Tier~2 thus corroborates only the starvation side: a practical benefit
+of replication has not been demonstrated in the protocol stack.
 
 \paragraph*{Real ephemeris: residual law and phase alignment}
 Replacing the synthetic LEO schedule with a contact plan generated from
 real Iridium-NEXT ephemeris (propagated over a polar ground station;
 cf.\ polar-coverage constellation design~\cite{ma2026igso}) reproduces
-the renewal residual law to within $0.1\%$ for the reference satellite
+the renewal residual law to within $0.06\%$ for the reference satellite
 ($2490.9$\,s versus the predicted $2492.4$\,s over $101$ passes).
-Extending the ephemeris study to satellite \emph{pairs} instantiates
-the plan-model taxonomy of Section~\ref{sec:r3} on real orbits.
-Scanning $40$ Iridium-NEXT companions of the reference satellite over
-the same station, we find that the route-set \emph{latency-diversity
-potential}, the residual-min ratio $\E[R_{\min,2}]/\E[R_1]$, spans
-$0.41$ to $0.95$ with the pair's
-pass-phase alignment, tracing the phase ladder \eqref{eq:ladder}: an
-anti-phased pair (residual correlation $-0.51$, plan model (ii)) beats
-the ensemble reference of $\tfrac23(1-\delta){=}0.61$; the best
-near-independent pair (correlation $0.07$, plan model (i)) matches the
-product form \eqref{eq:rminprod} within $4.3\%$, the other
-near-independent pairs within $5$--$7\%$; and a phase-locked pair
-(correlation $+0.88$, plan model (iii)) raises the ratio to $0.95$. The
-mean over the $40$ pairs is $0.61$, the ensemble reference. This is not
-a realized replication gain (Remark~\ref{rem:uncertainty}); the scan
-measures the \emph{diversity that replication converts into freshness
-once route outcomes are uncertain}. Two lessons stand. The dependence of
-fixed-plan residuals on a common arrival instant is a measured
-phenomenon on operational constellations, not a technicality; and
-because contact plans are known in advance, the phase alignment of candidate routes is \emph{computable
-at planning time} via \eqref{eq:rminjoint}, which is the basis of the
-phase-aware placement procedure of Section~\ref{sec:policy}.
+Scanning $40$ Iridium-NEXT companions of that satellite over the same
+station, the route-set \emph{latency-diversity potential}, the
+residual-min ratio $\E[R_{\min,2}]/\E[R_1]$, spans $0.41$ to $0.95$
+with the pair's pass-phase alignment, tracing the phase ladder
+\eqref{eq:ladder}: an anti-phased pair (residual correlation $-0.51$)
+beats the ensemble reference of $\tfrac23(1-\delta){=}0.61$, the best
+near-independent pair matches the product form \eqref{eq:rminprod}
+within $4.3\%$, and a phase-locked pair (correlation $+0.88$) raises
+the ratio to $0.95$ (Supplementary Note~\SMephem{}). This is not a realized
+replication gain (Remark~\ref{rem:uncertainty}); the scan measures the
+diversity that replication converts into freshness once route outcomes
+are uncertain. Because contact plans are known in advance, this
+alignment is computable at planning time via \eqref{eq:rminjoint}, the
+basis of the phase-aware placement of Section~\ref{sec:policy}.
 
-\paragraph*{Matched-budget baseline comparison}
-To place the policy against its routing-family baselines under the
-\emph{same} copy budget ($K_{\max}{=}3$), the same battery/harvest
-process ($B{=}12$, sweep over $\eta$), and the same route selection
-(all schemes commit copies to the plan-earliest routes; only the
-\emph{degree} differs), we run the model-exact simulator with a
-per-pass route success $q{=}2/3$ on every route, that is, with
-loss-type faults. Numerically this is the availability of the Tier-2
-relays, but it is not the effective $q$ of dtnsim's stall-type faults,
-which is close to one (above); the experiment therefore shows the hedge
-as a function of $q$, not the hedge of the Tier-2 scenarios. We compare the
-two-candidate $\kstar(\eta)$ with two baselines: earliest-arrival
-single-copy CGR (in our single-energy-bottleneck
-abstraction, E-CGR's battery validation~\cite{ecgr} coincides with the
-energy gate, so the gated $k{=}1$ baseline \emph{is} the E-CGR-style
-policy) and RUCoP-style delivery-max replication (energy-blind,
-$k{=}K_{\max}$ always). Three
-regimes emerge (mean $\PAoIper$ in units of $P$, $10$ seeds, $95\%$
-CIs below $\pm0.04$): energy-scarce ($\eta\le1.5$), $\kstar{=}1$ and
-the policy \emph{equals} single-copy CGR ($3.14$ at $\eta{=}0.5$)
-while delivery-max over-replicates catastrophically ($6.47$,
-$2.1\times$ worse); transition ($\eta{=}2$--$2.5$), the policy
-strictly dominates both ($1.375$ vs.\ $1.640$ / $1.785$ at
-$\eta{=}2$); energy-abundant ($\eta\ge3$), the policy coincides with
-full diversity ($1.32$) while single-copy stays fault-limited
-($1.64$). The same harness also tests Remark~\ref{rem:uncertainty}
-and the phase ladder jointly: on a two-route plan with $q{=}1$ (no
-faults), single-copy CGR \emph{ties} $k{=}2$ within CI for every plan
-structure (locked, independent, anti-phased), by construction in this
-harness, where the single copy rides the earlier of the two routes (the
-non-trivial instance of the tie is the Tier-2 atomic experiment);
-whereas at $q{=}2/3$
-the two-copy set reduces mean $\PAoIper$ by $16$--$20\%$ with the
-predicted ordering
-anti ($1.378$) $<$ independent ($1.418$) $<$ locked ($1.497$).
-Three \emph{battery-state-adaptive} rules complete the baseline set:
-battery-greedy (fire $\min(K_{\max},\lfloor b\rfloor)$ copies each
-epoch); earliest-$K$ (replicate to the earliest $K_{\max}$ routes
-whenever the battery affords it, else a single copy); and floor-greedy,
-the simplest energy-constrained rule (fire $\lfloor\eta\rfloor$ copies
-when affordable, else whatever the battery holds). The mean-based
-set-point dominates greedy and earliest-$K$ wherever energy binds, by
-up to $29\%$ over greedy at $\eta{=}1$ ($1.70$ vs.\ $2.20$), where
-adaptive rules over-spend scarce harvest; floor-greedy equals it
-there (both fire one copy per affordable epoch). In the transition and
-energy-abundant regimes the partial-firing rules edge the set-point:
-floor-greedy by $1.4\%$ at $\eta{=}2$ ($1.356$ vs.\ $1.375$), and greedy
-and earliest-$K$ by $2.7\%$ and $2.5\%$ at $\eta{=}3$ ($1.286$ and
-$1.289$ vs.\ $1.321$), because with faults present firing a
-\emph{partial} degree beats the occasional all-or-nothing skip. The
-all-or-nothing restriction, not the two-candidate degree, is what these
-rules exploit; relaxing it is a natural refinement, and in this
-configuration its price is the $1.4$--$2.7\%$ above. The
-uncertainty-aware objective itself is validated model-exactly (E18):
+\paragraph*{Matched-budget comparison of degree rules}
+We compare the degree rule with simple alternative degree rules under
+the \emph{same} copy budget ($K_{\max}{=}3$), battery and harvest
+process ($B{=}12$), and route selection (plan-earliest routes; only the
+\emph{degree} differs) in the model-exact simulator (ten seeds), with a per-pass
+route success $q{=}2/3$ on every route, that is, with loss-type faults,
+unlike dtnsim's stall-type faults (details in Supplementary
+Note~\SMmatched{}). The baselines are an energy-gated
+earliest-arrival single copy, which is what an E-CGR-style battery
+validation~\cite{ecgr} reduces to with one energy bottleneck;
+delivery-max replication in the style of RUCoP (energy-blind,
+$k{=}K_{\max}$ always); and three battery-state-adaptive rules:
+\emph{greedy} (fire $\min(K_{\max},\lfloor b\rfloor)$ copies),
+\emph{earliest-$K$} (all $K_{\max}$ routes when affordable, else one
+copy), and \emph{floor-greedy} ($\lfloor\eta\rfloor$ copies when
+affordable, else what the battery holds). These
+are decision rules inside one model, not the protocols. Where energy is
+scarce the rule equals the single copy and delivery-max over-replicates
+($2.1\times$ staler at $\eta{=}0.5$); in the transition
+($\eta{=}2$--$2.5$) the rule is fresher than both ($1.375P$ against
+$1.640P$ and $1.785P$ at $\eta{=}2$); and where energy is abundant it
+coincides with full diversity while the single copy stays
+fault-limited. Greedy and earliest-$K$ over-spend scarce harvest (the
+degree rule is up to $29\%$ fresher than greedy at $\eta{=}1$), but in the
+transition and energy-abundant regimes the partial-firing rules are
+fresher than it: floor-greedy by $1.4\pm0.3\%$ at $\eta{=}2$, and
+greedy and earliest-$K$ by $2.7\pm0.1\%$ and $2.5\pm0.1\%$ at
+$\eta{=}3$. The
+two-candidate rule is not the best policy in this configuration: it is
+the best single degree, and at integer $\eta$ a fixed
+degree $\eta$ spends exactly the mean harvest (a zero-drift battery
+chain) and occasionally skips: a finite-battery effect.
+Proposition~\ref{prop:mixing} gives the statement for the lossless
+model in the large-battery limit, and E21 below measures it. A
+deployment for which a difference of a few percent matters should
+therefore use a partial-firing or two-level rule; the threshold still
+tells it which two degrees to use. The
+uncertainty-aware objective itself is checked model-exactly (E18):
 simulated mean $\PAoIper$ matches \eqref{eq:objq} within $0.7\%$ over
 $q\in\{0.4,0.7,1\}\times k\le4$ at $\eta\in\{3,6\}$, and the simulated
-optimum equals the rule's choice in every case. These integer-$\eta$
-cases do not exercise the ceiling branch under $q<1$, which the grid
-computation of Section~\ref{sec:r3} covers. Scenario and
-outputs ship with the artifact (\texttt{e\_baselines.py},
-\texttt{e18\_uncertain.py}).
+optimum equals the rule's choice in every case; these integer-$\eta$
+cases do not exercise the ceiling branch under $q<1$, which
+Proposition~\ref{prop:uncertain}(iv) covers.
 
-\paragraph*{CGR-family comparison: E-CGR, RUCoP, and their compositions}
-How does the degree rule fare against the published energy-aware and
-uncertainty-aware CGR decision rules themselves? We reimplemented both
-in the matched-budget harness (Fig.~\ref{fig:cgrfamily}; $K_{\max}{=}4$
-candidate routes with \emph{heterogeneous} per-route success
-$q_i\in\{0.90,0.75,0.60,0.45\}$ and ensemble phases, so timing diversity
-and failure diversity no longer coincide; $B{=}12$; ten seeds).
-\emph{E-CGR}~\cite{ecgr}: CGR's candidate routes in earliest-arrival
-order are validated against the energy state (a transmission must
-leave the battery at or above a reserve), and the first route that
-passes carries one copy; if none passes the bundle is held, which under
-paced generation means the held update is superseded by the next (we
-report reserves of $0$ and $1$ copy; they differ by $<0.5\%$).
-\emph{RUCoP}~\cite{rucop}: the holder-set MDP core of
-Section~\ref{sec:policy} with its budget at $K_{\max}$
-(delivery-optimal, energy-blind), committing to the most reliable
-routes. \emph{RUCoP set $+$ degree cap}: RUCoP's route set under
-$k^{\ast}(\eta)$. \emph{Ours}: $k^{\ast}(\eta)$ copies on the $k^{\ast}$
-earliest routes (CGR order, as realized by our router). \emph{Ours $+$
-phase-aware placement}: $k^{\ast}(\eta)$ with the per-bundle subset rule
-of Section~\ref{sec:policy}. On this single-hop diamond with one source
-battery both published rules simplify, and we say so plainly. E-CGR's
-per-node energy validation reduces to a reserve-gated single copy on
-CGR's earliest route: all routes draw the same battery, so validation
-never reorders them. RUCoP's holder-set optimization reduces to
-committing its budget to the most reliable routes; we run the MDP only
-to confirm that reduction. The comparison therefore isolates the degree
-and placement decisions of each rule, not their multi-hop machinery. An
-instance in which E-CGR's per-relay validation and RUCoP's holder sets
-are non-trivial needs per-relay batteries, which our energy model does
-not have. Three findings emerge. First, E-CGR coincides
-with the degree rule wherever $k^{\ast}{=}1$ (it \emph{is} the
-energy-validated single copy) and is left behind once energy affords a
-second copy (E-CGR stays at $1.55$, against $1.30$ at $\eta{=}2$ and
-$1.24$ at $\eta{=}3$ for the degree rule). Second, energy-blind RUCoP is $2.7\times$ worse than E-CGR
-at $\eta{=}0.5$ and meets the rule only at $\eta\ge K_{\max}$, while
-RUCoP's route set under the degree cap already recovers most of that
-loss. At $k^{\ast}{=}1$ its most reliable route even \emph{beats} CGR's
-earliest route ($1.53$ versus $1.61$ at $\eta{=}1$): with a single copy,
-failure diversity outweighs timing. Third, the per-bundle phase-aware
-placement is the best scheme, or tied for best, at every energy level
-($1.45$ at $\eta{=}1$ and $1.27$ at $\eta{=}2$; at $\eta{=}3$ its margin
-over the degree rule is $0.3\%$, and from $\eta{=}4$, where every
-replicating scheme commits all four routes, they coincide) because it
-prices both diversities per update; a planning-time \emph{fixed} set
-cannot,
-since under ensemble phases it reduces to the reliability ranking, i.e.\
-to RUCoP's set. On this synthetic instance the degree rule and the
-placement rule are thus separable improvements, each composing with
-the CGR stack (\texttt{e\_cgr\_family.py}).
+\paragraph*{Decision rules in the style of E-CGR and RUCoP on one
+single-hop instance}
+We also compare the degree rule with two decision rules that we
+reimplemented in the style of the published energy-aware and
+uncertainty-aware CGR schemes (Fig.~\ref{fig:cgrfamily}). The scope is narrow: one synthetic
+instance, a single-hop diamond with $K_{\max}{=}4$
+candidate routes of \emph{heterogeneous} per-route success
+$q_i\in\{0.90,0.75,0.60,0.45\}$ and ensemble phases, so that timing
+diversity and failure diversity no longer coincide, one source battery
+($B{=}12$), and ten seeds in the model-exact harness. It compares
+decision rules, not protocols: E-CGR~\cite{ecgr} and
+RUCoP~\cite{rucop} are multi-hop schemes whose defining mechanisms
+(per-node energy validation along a route, and holder-set optimization
+over relays) have nothing to act on in a single-hop plan with one
+battery, and 3DEHR~\cite{wang3dehr} is not implemented at all. The five
+rules are: an \emph{E-CGR-style rule} (one copy on the first of CGR's
+earliest-arrival routes that passes an energy-reserve check); a
+\emph{RUCoP-style rule} (the RUCoP-style decision core of
+Section~\ref{sec:policy} with its budget at $K_{\max}$:
+delivery-optimal, energy-blind, on the most reliable routes); the
+\emph{RUCoP-style set under the degree cap} $k_{\mathrm{pol}}(\eta)$;
+the \emph{degree rule} ($k_{\mathrm{pol}}(\eta)$ copies on CGR's
+earliest routes); and the \emph{degree rule with phase-aware
+placement} (Section~\ref{sec:policy}). The observations below
+describe the degree and placement decisions of these rules on this
+instance (Supplementary Note~\SMrules{} gives the definitions and the
+reductions of the two reimplemented rules). They do not rank the
+protocols, and they say nothing about multi-hop networks. First, the
+E-CGR-style rule coincides with the degree rule wherever $k_{\mathrm{pol}}{=}1$
+(both are an energy-validated single copy) and is staler once energy
+affords a second copy ($1.55$, against $1.30$ at $\eta{=}2$ and $1.24$
+at $\eta{=}3$ for the degree rule). Second, the energy-blind
+RUCoP-style rule is $2.7\times$ staler than the E-CGR-style rule at
+$\eta{=}0.5$ and meets the degree rule only at $\eta\ge K_{\max}$,
+while its route set under the degree cap recovers most of that loss. At
+$k_{\mathrm{pol}}{=}1$ its most reliable route is fresher than CGR's earliest
+route ($1.53$ versus $1.61$ at $\eta{=}1$): with a single copy, failure
+diversity outweighs timing. At $\eta{=}2$ to $3$ the order reverses and
+the degree rule on CGR-order routes is fresher by $2$--$3\%$. Third,
+the per-bundle phase-aware placement has the lowest mean up to
+$\eta{=}3$ ($1.45$ at $\eta{=}1$ and $1.27$ at $\eta{=}2$; its margin
+over the degree rule at $\eta{=}3$ is $0.32\pm0.15\%$), and from
+$\eta{=}4$, where every replicating rule commits all four routes, the
+rules are not distinguishable. It prices both diversities per update,
+which a planning-time \emph{fixed} set cannot, since under ensemble
+phases a fixed set reduces to the reliability ranking. On this instance
+the degree decision and the placement decision are thus separable
+(\texttt{e\_cgr\_family.py}); multi-hop plans with per-relay
+batteries are not tested.
 
 \input{datafigs/cgrfamily}
 
 \paragraph*{Correlated (bursty) route faults}
-The i.i.d.\ success model of Proposition~\ref{prop:uncertain} is a
-first-order bridge, and experiment E19 tests its mean-level
-conclusions when faults are persistent: each route's availability is a
-two-state Markov chain with the same stationary $q{=}2/3$ and lag-one
-autocorrelation $\rho_1\in\{0,0.5,0.9,0.98\}$ (mean down-dwell $1.5$,
-$3$, $15$, and $75$ periods), everything else as in the matched-budget
-harness. Mean $\PAoIper$ moves by less than $1.3\%$ across the whole
-persistence range at every $(k,\eta)$; a single copy stays $19$--$30\%$
-staler than $k^{\ast}$ copies; and the freshness-optimal degree is the
-rule's choice at $\eta{=}2$ and $\eta{=}6$ at every persistence. At
-$\eta{=}3$ the degrees $k{=}2$ and $k{=}3$ tie within their confidence
-intervals at every persistence, including $\rho_1{=}0$
-($1.321\pm0.001$ versus $1.320\pm0.002$), and the nominal argmin flips
-between them: this is the finite-battery effect of
-Section~\ref{sec:r3hard} at $k{=}\eta$ with $B{=}12$, not an effect of
-persistence: the exact battery chain for this configuration gives
-$1.3212P$ versus $1.3204P$, the simulated tie, so here the rule's choice
-is exact only from $B{=}12$, above the $B^{\dagger}(3){=}9$ of the
-configuration of Section~\ref{sec:policy}. What persistence changes is the variance: the across-seed
-interval of the single-copy mean widens three- to five-fold from
-$\rho_1{=}0$ to $0.98$, the same tail effect that bursty harvest has in
-E15. For CGR-order placement the i.i.d.\ prediction is the
-order-statistic profile \eqref{eq:hord}; it reproduces the simulated
-means to within $0.5\%$ up to $\rho_1{=}0.9$ and $1.2\%$ at
-$\rho_1{=}0.98$, except in the cells with $k{=}\eta$ exactly, where the
-finite battery lowers $\peff$ below its fluid value and the simulation
-sits $4\%$ above, which is the work-conservation correction of
-Section~\ref{sec:r3hard} (\texttt{e19\_bursty\_faults.py}).
+Experiment E19 replaces the i.i.d.\ success model of
+Proposition~\ref{prop:uncertain} by two-state
+Markov route availability with the same stationary $q{=}2/3$ and mean
+down-dwells of $1.5$ to $75$ periods (Supplementary Note~\SMbursty{}). Mean
+$\PAoIper$ moves by less than $1.3\%$ over that range at every
+$(k,\eta)$; a single copy stays $19$--$30\%$ staler than the best
+degree; and the freshest fixed degree is the rule's choice, or tied
+with it within the confidence intervals (at $\eta{=}3$, where $k{=}2$
+and $k{=}3$ tie at every persistence, a finite-battery effect at
+$B{=}12$). What persistence changes is the variance of the single-copy
+mean.
 
 \paragraph*{Reference-implementation cross-check (ION)}
-As a final tier we reproduce the Result~1 anchor in ION~4.1.4, the
-reference Bundle Protocol implementation~\cite{burleigh2007ion}: two ION
-nodes (BPv7, \texttt{ipn} scheme) exchange status bundles over a
+Finally, we reproduce the Result~1 anchor in
+ION~\cite{burleigh2007ion}: the two nodes exchange status bundles over a
 contact plan that opens a $W{=}6$\,s window once per $P{=}60$\,s (the
-period compressed so that $120$ cycles fit in two hours of wall-clock
-time, since ION runs in real time). Over $974$ bundles sent at a
-$7.3$\,s cadence (incommensurate with $P$, so arrival phases are
-quasi-uniform), delivery is lossless and the delay histogram reproduces
-the mixed residual law: an atom near zero plus a uniform slab over the
-$54$\,s gap. A per-bundle least-squares regression of the measured
-delay on the plan-predicted residual gives slope $1.016$ ($95\%$ CI
-$1.013$--$1.019$, $R^2{=}0.998$, $n{=}974$) and intercept
-$1.92\pm0.08$\,s. The residual law holds one-for-one per bundle; the
-$1.6\%$ excess of the slope over unity is not a departure from it but a
-two-population effect. Bundles that arrive inside a window are
-dispatched after $0.55$\,s, whereas bundles that waited for a window
-pay ION's contact-activation latency of $2.50$\,s (standard deviation
-$0.51$\,s, $n{=}879$), and regressing across both populations adds
-$0.016$ to the slope (the window-arrival fraction $0.0975$, times the
-$1.95$\,s difference of the two lags, times
-$\E[R]/\operatorname{Var}R$), which is the measured excess. The
-gap-arrival lag is precisely the lumped service
-term $T_s$ of the model, here measured in the reference implementation
-(the realized-phase residual mean is $24.34$\,s versus the $24.30$\,s
-closed form). We stress that this is a reference-implementation cross-check on
-a Linux host, not a flight test, and that it says nothing about radio
-propagation, interference, or packet loss; its value is that ION has
-flight heritage. At operational periods
-($P\approx5.7\times10^3$\,s) this $T_s$ is ${\sim}0.04\%$ of the mean:
-the gating law, not the software overhead, governs freshness.
+period is compressed because ION runs in real time). Over $974$ bundles sent at a
+$7.3$\,s cadence, delivery is lossless and the delay histogram
+reproduces the mixed residual law (realized-phase residual mean
+$24.34$\,s versus the $24.30$\,s closed form). A per-bundle
+least-squares regression of the measured
+delay on the plan-predicted residual gives slope $1.016$ and intercept
+$1.92$\,s ($R^2{=}0.998$, $n{=}974$). The bundles are not independent
+observations: the regression residuals are serially correlated
+(autocorrelation $0.39$ at lag one and $0.71$ at lag eight, the number
+of bundles per contact cycle), partly because one line is fitted to two
+populations and partly because the bundles that wait for one window
+share its activation lag. We therefore computed dependence-aware $95\%$
+intervals in four ways (Newey--West standard errors, standard errors
+clustered by contact cycle, a moving-block bootstrap, and a bootstrap
+over whole cycles; nine intervals over the choices of lag and block
+length, Supplementary Note~\SMion{} and Supplementary
+Table~\SMtabion{}). For the slope, the nine intervals all lie within $[1.0131,1.0187]$, and none is wider
+than the interval $[1.0132,1.0188]$ that assumes independence, because
+the dependence sits in the additive lag and is nearly uncorrelated with
+the predictor. The $1.6\%$ excess of the slope over unity is a
+two-population effect, not a departure from the law: bundles that
+arrive inside a window are dispatched after $0.55$\,s, whereas bundles
+that waited for a window pay ION's contact-activation latency. For the
+$879$ bundles that waited, the slope is $0.9997$ and every
+dependence-aware interval contains unity, which should not be
+over-read: ION releases the bundles that wait for one window together,
+so this subset checks only that windows open when the plan says. The
+sample that informs the lag is the $120$ contact cycles, which are themselves
+dependent: a Newey--West interval for the mean lag is $2.51\pm0.14$\,s
+(about $50$ effective cycles), against $\pm0.09$\,s under independence.
+This lag is the lumped service term $T_s$ of the model; at operational
+periods ($P\approx5.7\times10^3$\,s) it is ${\sim}0.04\%$ of the
+period. The
+regression is a descriptive cross-check, not an inferential validation:
+it is one two-hour run of one contact plan on
+one Linux host, not a flight test, and it says nothing about radio
+propagation, interference, or packet loss (\texttt{dependence.py} and
+the raw per-bundle log are in the artifact).
 
 \paragraph*{Full heterogeneous end-to-end scenario}
-To exercise the complete stack we run the canonical chain sensor $\to$ UAV
-mule $\to$ LEO $\to$ gateway in dtnsim, each hop carrying its own contact
-model: high-variance (gamma, $\mathrm{CV}{=}1.3$; over-dispersed but
-light-tailed) terrestrial gaps, a periodic-with-jitter UAV segment, and a
-deterministic LEO segment, with incommensurate cadences. Across ten
+To exercise the complete stack we run scenario S3 in dtnsim (its gamma
+gaps are over-dispersed but light-tailed, and the segment cadences are
+incommensurate). Across ten
 seeded replications (each with its own realized contact plan and
 per-seed additive prediction $\E[R_1]{+}\E[R_2]{+}\E[R_3]$), the
 simulated mean end-to-end delay matches the prediction to within
 $5.9\%$ on every seed and to $0.2\%$ in the across-seed mean
-($7165$ versus $7176$\,s), supporting the fixed-plan mixing
+($7165$ versus $7176$\,s; one seed's per-segment figures are in
+Supplementary Note~\SMunified{}), supporting the fixed-plan mixing
 approximation of Remark~\ref{rem:fixedmix}, and the additive
-composition it licenses, across heterogeneous segment types in a
-protocol-level CGR stack. For the reference seed, $6754$\,s measured
-against $3617{+}758{+}2454{=}6829$\,s predicted over a three-hop path
-with $96\%$ delivered and full-chain mean $\OPAoI$
-$10.3\times10^{3}$\,s; across the ten seeds the full-chain mean
-$\OPAoI$ is $(10.0\pm0.5)\times10^{3}$\,s, i.e.\ $1.75\pm0.08\,P$, the
+composition it licenses, across heterogeneous segment types. The
+full-chain mean $\OPAoI$ is $(10.0\pm0.5)\times10^{3}$\,s, i.e.\ $1.75\pm0.08\,P$, the
 energy-unconstrained level of Fig.~\ref{fig:hetero}. Adding a finite
-battery at the UAV/LEO relays exposes the energy coupling in the
-multi-segment setting (Fig.~\ref{fig:hetero}): a relay battery must
-cover the per-contact forwarding burst, and below that threshold
-end-to-end $\OPAoI$ degrades by an order of magnitude.
+battery at the UAV and LEO relays exposes the energy coupling in the
+multi-segment setting. Fig.~\ref{fig:hetero} sweeps the relay battery
+over the same seeds (harvest $0.02$ copies per second, battery
+initially full). With a battery of
+four copies the mean $\OPAoI$ is $11.2\pm0.6$ times the same seed's
+energy-unconstrained value ($9.9$ to $12.4$ across seeds) and $32\%$ of
+the updates are delivered instead of $97\%$; at eight copies the ratio
+is $8.2\pm0.5$; at $16$ copies $1.56\pm0.13$; at $32$ copies
+$1.08\pm0.05$; and at $64$ copies $1.01\pm0.01$, which ten seeds do not
+separate from the unconstrained case (paired difference
+$0.6\pm1.0\%$). The step between eight and $16$ copies is where the
+battery begins to cover the forwarding burst of one contact. The sweep
+varies one parameter on one
+chain, at one harvest rate and one generation cadence, with single-copy
+forwarding: it illustrates that relay batteries matter, it is not a
+sizing rule, and the threshold analysis does not model it.
 
 \input{datafigs/hetero}
 
+\begin{table*}[t]
+\caption{Status of each result: how it is established, and what has
+been reproduced outside the stochastic model. Every row but the last is
+also checked by model-exact simulation or exact computation
+(Section~\ref{sec:sim}; Supplementary Table~\SMtabtrace{} lists the
+Tier-1 experiments).}
+\label{tab:status}
+\centering
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}}
+\hline
+Result & How it is established & Reproduced outside the model \\
+\hline
+Residual-wait and peak laws (Thm.~\ref{thm:r1}, \eqref{eq:renewal}); inversion condition \eqref{eq:invcond} & proved (renewal theory specialized to gated contacts) & dtnsim; one Iridium-NEXT satellite; ION (one run, residual law only) \\
+Phase mixing under random offsets (Sec.~\ref{sec:r2}) & proved & none needed (ensemble statement) \\
+Phase mixing on a fixed plan (Rem.~\ref{rem:fixedmix}) & approximation; limiting statements proved & dtnsim relay (one run) and three-hop chain (ten seeds) \\
+Two-copy gain (Thm.~\ref{thm:r2}); profiles \eqref{eq:rmink}, \eqref{eq:rminstag} & proved for the stated plan models & $40$ Iridium-NEXT pairs (diversity potential, not a realized gain) \\
+Objective \eqref{eq:obj}, threshold \eqref{eq:kstar}--\eqref{eq:ceiltest}, Thm.~\ref{thm:r3} & proved: one fixed degree, large battery, phase-agnostic or even-stagger profile & starvation side in dtnsim; benefit of extra copies not resolved \\
+Route uncertainty, Prop.~\ref{prop:uncertain}(i)--(iv) & proved: i.i.d.\ per-copy success, phase-agnostic profile & none \\
+Work conservation (Lem.~\ref{lem:work}) & proved & admitted fractions in dtnsim \\
+Degree-mixing bound (Prop.~\ref{prop:mixing}) & proved: lossless model, phase-agnostic degree policies; approached in the large-battery limit. Under route failures: numerical only & none \\
+Tail \eqref{eq:tailcf} & proved for $\peff{=}1$; mean-field otherwise & none \\
+Finite-battery boundary $B^{\dagger}(\eta)$ & numerical (exact chain solve), one configuration & none \\
+Persistent-harvest boundary (E15); bursty route faults (E19) & simulation only & none \\
+Estimator-driven rule and two-level rule (E21) & simulation only & none \\
+Placement procedure; comparison of decision rules (Fig.~\ref{fig:cgrfamily}) & simulation only, one synthetic single-hop instance & none \\
+Capacity boundary; relay-battery coupling (Fig.~\ref{fig:hetero}) & not modeled & measured in dtnsim (three and ten seeds) \\
+\hline
+\end{tabular}
+\end{table*}
+
 \paragraph*{Order preservation on the chain}
-The per-update identity presumes order-preserving deliveries
-(Section~\ref{sec:model}). Experiment E20 measures the inversion
-frequency on S3 by model-exact simulation of its three gated
-first-in-first-out (FIFO) segments, at the Tier-2 cadence ($400$\,s; latency spread up to $117$
-generation intervals) and at one update per LEO period: in ten seeds
-(about $5.5\times10^{3}$ and $380$ updates each) \emph{no} delivery arrives
-stale, and the per-update peak evaluated on the resetting subsequence
-equals $\E[Z]+\E[Y]$ to $0.03\%$. The reason is structural and worth
-stating. On a single path whose segments forward in FIFO order,
-departures from every segment preserve arrival order, so generation
-order is preserved end to end regardless of the latency spread; and an
-earliest-arrival router over a shared plan preserves it too, since the
-earlier update could have taken the later update's route. Inversions
-therefore require consecutive updates to take different routes under
-\emph{changing} conditions (re-routing after a fault, or copies over
-distinct routes), which is exactly where our Tier-2 reconstruction
-counts only freshness-resetting deliveries and the identity is not
-relied upon.
+Experiment E20 measures, on S3 by model-exact simulation at two
+cadences, how often the order preservation presumed by the per-update
+identity (Section~\ref{sec:model}) fails: in ten seeds
+\emph{no} delivery arrives stale, and the per-update peak equals
+$\E[Z]+\E[Y]$ to $0.03\%$. This is structural: a single path
+whose segments forward in first-in-first-out (FIFO) order preserves
+generation order end to end, so inversions require consecutive updates
+to take different routes (Supplementary Note~\SMorder{}).
+
+\paragraph*{Estimator in the loop and the degree-mixing bound (E21)}
+Experiment E21 evaluates the implementation of
+Section~\ref{sec:policy}, the rule driven by the estimate $\hat\eta$
+with hysteresis, in the Tier-1 model ($\delta{=}0.1$, $K_{\max}{=}6$,
+$B{=}64$, twelve seeds of $2\times10^{5}$ periods; all policies of a
+seed see the same harvest sample path, so differences are paired).
+Under stationary Poisson harvest (Fig.~\ref{fig:e21}) the cost of
+estimating $\eta$, relative to the rule with $\eta$ known, is at most
+$+0.65\pm0.02\%$ at integer $\eta$ (at $\eta{=}3$).
+The estimate itself is not precise (root-mean-square error $0.11$ to
+$0.45$ copies over the sweep; Supplementary Note~\SMestimator{});
+the cost stays small because the adjacent degree is nearly as fresh. Between integers the estimator-driven rule is \emph{fresher}
+than the known-$\eta$ fixed degree, by $0.5$--$1.4\%$ at half-integer
+$\eta$ above one and by $1.9$--$5.7\%$ at the rule's decision boundaries
+($\eta=1.72$, $2.78$, $3.82$), where it holds each of the two adjacent
+degrees about half of the time. That is the mixing effect of
+Proposition~\ref{prop:mixing}, obtained here by accident of the
+estimation noise: the two-level rule, which mixes on purpose, comes
+within $0.03\%$ of the bound \eqref{eq:mixbound} at every non-integer
+$\eta$ above one that was tested and is
+fresher than the best fixed degree by up to $8.3\%$ of the latter's mean
+(at $\eta{=}1.72$; the same gap is $9.1\%$ of the bound),
+and no simulated policy falls below the bound by more than its
+confidence interval (the energy levels of a seed share one stream of
+contact phases, so these are not independent tests). At integer $\eta$ ($1$ to $6$) the simulated fixed degree and
+two-level rule sit $0.5$--$0.8\%$ above it, the finite-battery effect
+of the zero-drift chain at $B{=}64$. Under the Markov-modulated harvest of E15
+(mean $\eta{=}3$) the estimator-driven rule costs $0.5$--$0.6\%$ at
+mean dwells of one and two periods and is fresher than every fixed
+degree from a dwell of five (by $3.6$--$4.6\%$ at dwells of $20$ to
+$100$); when the harvest rate steps between $1.5$ and $4.5$
+copies per period every $500$ periods it is $7.7\pm0.1\%$ fresher than
+the best fixed degree and first holds the new regime's degree $44$
+periods after a step on average. The smoothing
+constant trades the two regimes against each other (Supplementary
+Note~\SMestimator{}). These results hold in the model for which the rule was derived, with
+the per-period harvest observed exactly and only the harvest changing;
+a protocol stack, measured harvest, changing contact plans or route
+success, and a joint route-success estimate are untested
+(\texttt{e21\_estimator.py}).
+
+\input{datafigs/e21}
 
 \paragraph*{Where the low-load regime ends}
 The uncongested-contact scope of Section~\ref{sec:model} is quantified
-by loading contacts to capacity: we fix the window's carrying capacity
-at $M{=}8$ bundles (contact rate set so a $430$\,s window serializes and
-volume-books exactly $M$; CGR is volume-aware), with $M{=}64$ as the
-unloaded control on the same seeds, and sweep the offered update rate
-from ${\sim}1$ to $16$ per period at $k{=}1$ (single relay) and $k{=}2$
-(three-relay staggered diamond, where each relay window carries about
-two thirds of the copies). The experiment has three seeds, so we report
-per-seed ratios of loaded to unloaded mean delay rather than intervals.
-With $\rho_{\mathrm{load}}$ the offered copies per window divided by
-$M$, the single-copy ratios are $1.00$--$1.03$ up to
-$\rho_{\mathrm{load}}{=}0.5$ (one seed at $1.12$ at the lowest load),
-$1.05$--$1.38$ at $\rho_{\mathrm{load}}{=}1$, where paced arrivals are
-still stable, and $117$--$124$ at $\rho_{\mathrm{load}}{=}2$, where the
-delivered fraction drops to the capacity ratio. Below capacity OPAoI
-keeps \emph{improving} with offered load, as more updates ride each
-window. The failure is thus a step of two orders of magnitude, not a
-knee, and no hypothesis test is needed to locate it; inside the
-boundary the low-load model holds to within a few percent, loosening to
-tens of percent in the worst seed exactly at capacity. Replication
-multiplies the offered contact volume by the copy count: the two-copy
-run is only mildly affected at $8$ updates per period
-($\rho_{\mathrm{load}}{=}0.67$, ratios $1.05$--$1.13$) and past the wall
-at $16$ ($\rho_{\mathrm{load}}{=}1.33$, ratios $95$--$101$). The
-boundary of validity is thus predictable (offered copies per window
-below $M$), and inside it the freshness analysis stands; beyond it,
-contact-volume management (overbooking,
+by loading contacts to capacity in dtnsim (E17; three seeds, a window
+capacity of $M{=}8$ bundles; Supplementary Note~\SMcapacity{}). With
+$\rho_{\mathrm{load}}$ the offered copies per window divided by $M$,
+the per-seed ratio of loaded to unloaded mean delay of a single copy is
+$1.00$--$1.03$ up to $\rho_{\mathrm{load}}{=}0.5$ (one seed at $1.12$),
+$1.05$--$1.38$ at $\rho_{\mathrm{load}}{=}1$, and $117$--$124$ at
+$\rho_{\mathrm{load}}{=}2$: the failure is a step of two orders of
+magnitude, not a knee. Since replication multiplies the offered
+contact volume by the copy count, the boundary of validity is
+predictable (offered copies per window below $M$);
+beyond it, contact-volume management (overbooking,
 CGR-ETO~\cite{bezirgiannidis}), not freshness-optimal replication, is
-the binding problem. This test sweeps one parameter on
-single-relay and three-relay plans; on a multi-hop path the same step
-occurs at the most loaded contact, but we have not measured how the
-boundary moves with hop count.
+the binding problem. How the boundary moves with hop count was not
+measured.
 
 \paragraph*{Scope and limitations}
-The results above hold under assumptions that we collect here (see also
-Table~\ref{tab:assumptions}). \emph{Uncongested contacts:} every
-freshness law and policy statement in this paper presumes offered
-copies per window below the window's capacity; once a real network
-approaches contact capacity, as loaded satellite links can, the
-gating-driven freshness analysis is replaced by the contact-volume
-problem above. \emph{Fixed cadence:} the threshold assumes application-paced
-sampling; a source that can sample at will and whose routes diverge at
-the source should place a fresh sample on each route instead
-(Section~\ref{sec:model}). \emph{Single energy bottleneck:} one battery gates copy
-launches; real DTNs have a battery at every relay, and the
+Taken together, the evidence of this section supports a restricted
+analytical framework; it does not demonstrate a practical solution.
+Table~\ref{tab:status} gives the status of each result and
+Table~\ref{tab:assumptions} the assumptions. The restrictions are these.
+\emph{Uncongested contacts:} all results presume the low-load regime
+delimited in the preceding paragraph.
+\emph{Fixed cadence:} the threshold assumes application-paced
+sampling (Section~\ref{sec:model}); the joint optimization of sampling
+and replication under one energy budget, the general energy-aware
+freshness problem, is not addressed. \emph{One fixed degree:} the rule is the
+best fixed degree, not the best policy. With lossless routes, a large
+battery, and unknown copy phases, policies
+that vary the degree can be fresher by up to $9\%$ between integer
+$\eta$ and by no more (Proposition~\ref{prop:mixing}); under route
+failures no such bound is proved and the computed advantage is larger
+(up to $13\%$ at $q{=}2/3$ and $\delta{=}0.1$, Section~\ref{sec:policy}); and in the
+faulted small-battery comparison above partial-firing rules are
+$1.4$--$2.7\%$ fresher at integer $\eta$. \emph{Order preservation:} the
+per-update identity needs order preservation, which holds on a
+single FIFO path and is not guaranteed under re-routing.
+\emph{Single energy bottleneck:} one battery gates copy
+launches; real DTNs have a battery at every relay, the
 heterogeneous-chain experiment shows that relay batteries matter
-(Fig.~\ref{fig:hetero}) without being modeled by the threshold.
+(Fig.~\ref{fig:hetero}), and the threshold does not model them. No
+experiment here runs the replication policy on a multi-hop path with
+distributed relay batteries.
 \emph{Battery size and estimators:} the two-candidate rule is the
 large-battery rule; below the computable size $B^{\dagger}(\eta)$ the
-chain-evaluated objective is needed (Section~\ref{sec:policy}), and the
-estimators $\hat\eta$ and $\hat q$ are proposed but not evaluated.
-\emph{Validation depth differs by tier:} every analytical claim is
-checked model-exactly, but Tier~2 corroborates a subset (residual laws,
-composition, the starvation side of the threshold, the capacity
-boundary) and ION only the residual-wait anchor. The hedging benefit of
-replication is computed model-exactly as a function of the per-pass
-route success $q$; which $q$ a deployment realizes depends on whether
-its faults destroy bundles or merely delay them, and under dtnsim's
-stall-type faults, which CGR routes around, the hedge is within seed
-noise or absent. The tail corollary is
-likewise validated model-exactly only, because we did not export
-per-update peak distributions from the Tier-2 runs. \emph{Constellation:} the
-ephemeris results use Iridium-NEXT; the laws depend on a constellation
-only through $(P,W)$, the revisit pattern, and the pair-phase
-structure, so other LEO shells change the numbers (periods of
-$90$--$130$\,min, multiple passes per period for dense shells, for
-which the renewal law with random gaps applies) but not the structure,
-and the ladder bounds \eqref{eq:ladder} are constellation-independent.
-\emph{Segment models:} the UAV and terrestrial segments are abstract
-renewal models, not trajectories; linking them to specific UAV
-trajectories or terrestrial mobility traces is future work.
+chain-evaluated objective is needed (Section~\ref{sec:policy}). The
+estimator $\hat\eta$ is evaluated in the model only (E21), and the
+estimator $\hat q$ is proposed but not evaluated.
+\emph{Comparators:} single-hop synthetic instances and reimplemented
+decision rules only; 3DEHR is not implemented, and no claim about the
+relative merit of the protocols follows. \emph{Statistical
+resolution:} seed counts were not set by a power analysis; unresolved
+differences are reported as ties.
+\emph{Evidence differs by tier} (Table~\ref{tab:status})\emph{:}
+model-exact checks verify the analysis and not the model; Tier~2
+corroborates a subset and ION, in a single run, only the residual-wait
+anchor; the hedging benefit of replication is computed in the model and
+is not demonstrated in the protocol stack. \emph{Constellation and segments:}
+the ephemeris results use Iridium-NEXT, and the laws depend on a
+constellation only through $(P,W)$, the revisit pattern, and the
+pair-phase structure; the UAV and terrestrial segments are abstract
+renewal models, not trajectories or mobility traces.
 
 
 % =====================================================================
 \FloatBarrier
 \section{Conclusion}
-We studied information freshness over scheduled, intermittently
+We analyzed information freshness over scheduled, intermittently
 connected multi-segment DTNs with energy-constrained bundle
-replication. One alternating-renewal model yields the residual-wait
-laws for LEO, UAV, and terrestrial segments and the exact inversion
-condition \eqref{eq:invcond} under which peak age falls below average
-age; phase mixing (exact under random offsets, measured on fixed
-plans) makes end-to-end latency compose, with the two-copy gain equal
-to half the mean absolute difference of path latencies. For the periodic
-gating bottleneck, a large battery, and the fixed-cadence,
-all-or-nothing policy family, the energy budget admits a
-near-threshold optimal degree
-($\lfloor\lambda_e P/e\rfloor$ or the skip-aware neighbor, capped at
-$K_{\max}$; monotone and saturating; rules that fire a partial degree
-do up to $2.7\%$ better where energy is not scarce), extended by
-Proposition~\ref{prop:uncertain} to per-copy route success $q$. Route
-uncertainty, the true source of the replication gain, thus enters the
-same objective, and replication under uncertainty buys \emph{cadence}
-as well as latency spread. The floor/ceiling structure is
-proved below the floor and holds beyond it under an explicit,
-grid-verified increment condition; a finite battery exerts downward
-pressure on the optimum, and the battery size from which the
-two-candidate rule is exact is computable from the stationary battery
-chain.
+replication, in a restricted model: uncongested contacts, a fixed
+sampling cadence, one fixed copy degree per update, and a single energy
+bottleneck. What is proved in that model is the following. One
+alternating-renewal model yields the residual-wait laws for LEO, UAV,
+and terrestrial segments and the exact inversion condition
+\eqref{eq:invcond} under which peak age falls below average age. Phase
+mixing under random offsets (on a fixed plan it is an approximation,
+measured and not proved) makes end-to-end latency compose, with the two-copy gain equal to half
+the mean absolute difference of path latencies. For the periodic gating
+bottleneck, a large battery, and copy phases that are unknown or evenly
+staggered, the best fixed degree is
+$\lfloor\lambda_e P/e\rfloor$ or its upper neighbor, capped at
+$K_{\max}$, monotone and saturating in the energy adequacy. Under
+independent per-copy route success $q$ and unknown phases the same
+two-candidate structure holds (Proposition~\ref{prop:uncertain}), and
+replication then also shortens the interval between successful updates.
+The fixed degree is not always the best policy. With lossless routes,
+every policy that chooses the degree without knowledge of the copy
+phases obeys the lower bound of Proposition~\ref{prop:mixing}; in the
+large-battery limit the fixed degree attains it at integer energy
+adequacy and exceeds it by up to $9\%$ between integers, where
+alternating between the same two degrees approaches it.
 
-All analytical results are validated under their stated assumptions by
-model-exact Monte Carlo. Representative results (the residual laws,
-the additive composition, the atomic starvation penalty, and the
-capacity boundary) are corroborated in a DTN-realistic BP/CGR
-simulator, and the residual-wait anchor is independently
-reproduced in the ION reference implementation (lossless delivery, the
-law exact per bundle, and the dispatch overhead measurable as the
-model's $T_s$). The hedging benefit of replication is computed
-model-exactly as a function of the per-pass route success (a single
-copy is $19$--$30\%$ staler when each route succeeds with probability
-two thirds). In the DTN stack the over-replication penalty is
-corroborated, while under stall-type faults that CGR routes around the
-hedge is within seed noise or absent; how much replication buys in a
-deployment therefore depends on whether its faults destroy bundles or
-merely delay them. The degree rule survives bursty
-(Markov-modulated) harvest up to a mean dwell of ten contact periods and
-holds or ties under bursty route faults at every tested persistence.
-Real Iridium-NEXT ephemeris confirms the residual law on a reference
-satellite and the pair-phase dependence of the route-set
-latency-diversity potential; on a synthetic heterogeneous-route
-instance, a per-bundle \emph{phase-aware placement} rule is best or
-tied for best at every energy level. The framework extends, rather than
-replaces, the CGR/RUCoP contact-plan stack: on that instance the degree
-rule matches an E-CGR-style energy-validated single copy where energy
-affords one copy and improves on it beyond, and RUCoP's route set under
-the degree cap recovers most of what energy-blind replication loses.
-Two limitations govern deployment. All results presume the
-uncongested-contact regime, with offered copies below contact
-capacity, and are replaced by contact-volume management beyond it;
-and the single-bottleneck energy model leaves per-relay batteries to
-future work. Where contact prediction is accurate and relays reliable,
-the replication gain shrinks toward the oracle tie; the rule follows it
-only if its objective uses the gain profile of the placement in use.
-Ongoing work treats regime-aware degree adaptation under strongly
-persistent harvest (beyond the measured dwell-$20$ boundary),
-Markov-modulated contact schedules beyond the renewal assumption, and
-per-relay energy budgets.
+Other statements are computed or simulated, not proved: the advantage
+of varying the degree under route failures (up to $13\%$ at $q{=}2/3$
+and $\delta{=}0.1$, with no bound); the battery size from which the two-candidate rule is
+exact (one configuration); its persistence boundary under bursty
+harvest (it holds up to a mean dwell of ten contact periods and is
+overtaken from twenty); its behavior under bursty route faults (it
+holds or ties at every tested persistence); and the cost of estimating
+the energy adequacy (at most $0.7\%$ at integer energy adequacy with
+the default smoothing constant). These are exact computations or
+model-exact simulations, which verify the
+analysis and do not test the model against a real network. Outside the
+model, a BP/CGR simulator corroborates the residual laws, the additive
+composition, and the over-replication penalty, and locates the capacity
+boundary beyond which the model does not apply; one ION run reproduces
+the residual-wait law per bundle (its regression is a descriptive
+cross-check of that one run); and real Iridium-NEXT ephemeris confirms the residual law on a
+reference satellite and the pair-phase dependence of the route-set
+latency-diversity potential.
+
+The hedging benefit of replication is computed in the model as a
+function of the per-pass route success; in the
+protocol-level simulator, whose stall-type faults CGR routes around,
+the hedge is within seed noise or absent, so a practical benefit of
+replication is not demonstrated here and depends on whether a
+deployment's faults destroy bundles or merely delay them. The
+comparison with decision rules in the style of E-CGR and RUCoP is one
+synthetic single-hop instance and does not rank those protocols; no
+experiment applies the policy to a multi-hop path with a battery at
+every relay; and the joint choice of sampling rate and copy degree is
+not treated. The contribution is therefore an analytical framework for
+replication at a given sampling cadence, intended to compose with the
+CGR/RUCoP contact-plan stack, and not a validated deployment solution.
+Ongoing work treats per-relay energy budgets in multi-hop plans, a
+protocol-level experiment in which faults strand copies in flight,
+regime-aware and mixed-degree adaptation, and Markov-modulated contact
+schedules beyond the renewal assumption.
 
 % =====================================================================
 \section*{Data availability}
@@ -2715,7 +2598,6 @@ the mathematical proofs, or the experimental results. After using
 these tools, the authors reviewed and edited the content as needed
 and take full responsibility for the content of the published article.
 
-\balance
 \begin{thebibliography}{99}
 % Elsevier numbered style (DCN guide for authors), in order of first citation.
 \bibitem{jiang2023sdn}
@@ -2760,6 +2642,7 @@ R.D.~Yates, The age of information in networks: moments, distributions, and samp
 R.~Talak, S.~Karaman, E.~Modiano, Optimizing information freshness in wireless networks under general interference constraints, in: Proc. ACM MobiHoc, 2018, pp.~61--70.
 \bibitem{kam2016}
 C.~Kam, S.~Kompella, G.D.~Nguyen, A.~Ephremides, Effect of message transmission path diversity on status age, IEEE Trans. Inf. Theory 62~(3) (2016) 1360--1374.
+% balance the columns of the last page (keep this on the last page)
 \bibitem{sinha}
 A.~Sinha, S.~Singhvi, P.D.~Mankar, H.S.~Dhillon, Peak age of information under tandem of queues, in: Proc. IEEE Int. Symp. Inf. Theory (ISIT), 2024, pp.~951--956.
 \bibitem{senthilkumar}
@@ -2768,6 +2651,7 @@ M.S.~Kumar, A.~Dadlani, H.~Tabassum, Age of information in unreliable tandem que
 P.~Parag, A.~Taghavi, J.-F.~Chamberland, On real-time status updates over symbol erasure channels, in: Proc. IEEE Wireless Commun. Netw. Conf. (WCNC), 2017, pp.~1--6.
 \bibitem{najm2019}
 E.~Najm, E.~Telatar, R.~Nasser, Optimal age over erasure channels, in: Proc. IEEE Int. Symp. Inf. Theory (ISIT), 2019, pp.~335--339.
+\balance
 \bibitem{devassy2019}
 R.~Devassy, G.~Durisi, G.C.~Ferrante, O.~Simeone, E.~Uysal, Reliable transmission of short packets through queues and noisy channels under latency and peak-age violation guarantees, IEEE J. Sel. Areas Commun. 37~(4) (2019) 721--734.
 \bibitem{chen2022}

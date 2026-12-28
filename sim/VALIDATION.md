@@ -1,11 +1,17 @@
 # Validation matrix (final, as used in the manuscript)
 
-Two-tier plan closed by a reference-implementation cross-check. Every
-analytical claim maps to a model-exact Tier-1 experiment; representative
-results are corroborated in the DTN-realistic Tier-2 stack (dtnsim:
-Bundle Protocol + Contact Graph Routing); the residual-wait anchor is
-additionally reproduced in ION. The manuscript's Tier-1 traceability
-table mirrors this file.
+Two-tier plan closed by a reference-implementation cross-check. The main
+analytical claims map to model-exact Tier-1 experiments, which verify
+the analysis of the model and are not evidence that the model describes a
+real network; a subset is corroborated in the protocol-level Tier-2
+stack (dtnsim: Bundle Protocol + Contact Graph Routing) on small
+synthetic plans; the residual-wait anchor is additionally reproduced in
+one ION run. No experiment is a validation in a realistic multi-hop DTN
+with distributed relay batteries. The Tier-1 traceability table of the
+manuscript's Supplementary Material (Supplementary Table 3) mirrors this
+file, and
+the manuscript's result-status table (Table 4) states for each result
+whether it is proved, numerical, or reproduced outside the model.
 
 | Claim (manuscript) | Experiment | Entry point | Pass criterion (coded in the script) | Result |
 |---|---|---|---|---|
@@ -21,24 +27,32 @@ table mirrors this file.
 | Uncertainty objective (Prop. 1) | E18 | `experiments/e18_uncertain.py` | |sim − eq. (21)| < 2%; optimum in the candidate set | ≤0.7%; simulated optimum = rule's choice (integer η: ceiling branch not exercised) |
 | Bursty (Markov) route faults, dwell 1.5–75 | E19 | `experiments/e19_bursty_faults.py` | optimum in, or tied within CIs with, the candidate set at every (ρ, η) | means move <1.3%; optimum in / tied with candidate set (the η=3 tie is present at ρ=0: finite-B effect); order-statistic i.i.d. prediction ≤0.5% to ρ=0.9, 1.2% at 0.98 (4% at k=η: finite-B p_e) |
 | Order preservation on the S3 chain (two cadences) | E20 | `experiments/e20_order.py` | descriptive (no pass/fail) | zero inversions (structural for FIFO segments); E[Z]+E[Y] exact to 0.03% |
-| CGR family: E-CGR / RUCoP / RUCoP set + cap / ours / ours + phase-aware placement | — | `experiments/e_cgr_family.py` | descriptive; the RUCoP reduction is asserted exactly (|DP − closed form| < 10⁻⁹) | E-CGR = ours at k\*=1; RUCoP 2.7× worse at η=0.5; per-bundle placement best or tied at every η (on this one-hop instance E-CGR reduces to a reserve-gated single copy, RUCoP to the most reliable routes) |
+| Decision rules in the style of E-CGR and RUCoP, on ONE synthetic single-hop instance: E-CGR-style / RUCoP-style / RUCoP-style set + cap / degree rule / degree rule + phase-aware placement (decision rules, not the multi-hop protocols; 3DEHR not implemented) | — | `experiments/e_cgr_family.py` | descriptive; the RUCoP-style reduction is asserted exactly (|DP − closed form| < 10⁻⁹) | E-CGR-style = degree rule at k\*=1; RUCoP-style 2.7× staler at η=0.5; per-bundle placement lowest mean up to η=3 (0.32±0.15% at η=3), indistinguishable from η=4; on this instance the E-CGR-style rule reduces to a reserve-gated single copy and the RUCoP-style rule to the most reliable routes; no conclusion about the protocols follows |
 | PAoI tail / CCDF closed form, per-seed CIs (20 seeds) | — | `experiments/e_tail.py` | descriptive (compared with eq. (29) in the text) | matches eq. (29) pointwise; 15.0±0.1× at 1.5P; p99 1.895 → 1.589 (half-widths ≤0.0012) |
-| Prop.-1 increment condition grid | — | `experiments/check_gainboundq.py` | no violation of eq. (23) on the grid; minimum margin > 0 | min margin 0.067P over 840 (δ,q,η) points |
-| Two-candidate policy vs exhaustive | — | `experiments/e_policy.py` | rule = exhaustive optimum (count reported) | matched at all 11 energy levels (B=64, K_max=4); optimum beats runner-up by ≥3.3% |
+| Prop.-1(iv): increment condition eq. (23) is PROVED for the phase-agnostic profile; numerical cross-check of the proof (each step at 2×10⁵ random points), the original grid, and the order-statistic profile | — | `experiments/check_gainboundq.py` | every proof step holds at every point; no violation of eq. (23) on the grid; optimum in the candidate set | steps S1–S4 hold (min margin 8.4e−3 P); grid min margin 0.067P over 840 (δ,q,η) points; order-statistic profile non-decreasing and optimum in the candidate set at 880 points |
+| Degree-mixing bound, Prop. 2 (eq. (31)): monotonicity of φ, price of one fixed degree; the same comparison under route failures | — | `experiments/check_mixing_bound.py` (closed form, no Monte Carlo) | φ non-decreasing; no E21 policy significantly below the bound; fixed degree never fresher than the best mixture | lossless: price 0 at integer η, up to 9.1% of the bound at η≈1.72 (δ=0.1; 8.3% of the fixed degree's own mean), 8.6–9.2% for δ≤0.3; two-level rule within 0.03% of the bound at non-integer η>1. Route failures (no bound proved; degree sequence independent of outcomes): best fixed degree up to 11.1%, 13.4%, 12.2% staler than the best two-degree mixture at q=0.9, 2/3, 0.4 (δ=0.1), 14.7% at δ=0.3; zero at integer η; optimal mixtures use adjacent degrees |
+| Degree-mixing bound at a finite battery: exact optimum over battery-feedback degree policies (fractional Markov decision problem, Poisson harvest) | — | `experiments/check_mixing_exact.py` (exact computation, no Monte Carlo) | optimum ≥ bound at every (η, B); exact two-level value within the E21 simulated interval | bound never violated, not attained at finite B, approached as B grows: optimum above the bound by 4.4/1.1/0.12/0.003% at B=4/8/16/32 (η=1.72) and 5.3/1.9/0.7/0.3% at η=2; at B=64 and integer η the fixed rule is 0.6–0.7% above the bound and the exact optimum 0.1–0.5% |
+| Firing-gap law of the all-or-nothing battery chain (Sec. 7): are the gaps geometric, and how accurate is the geometric-gap residual of eq. (4)? | — | `experiments/check_gap_law.py` (exact chain, no Monte Carlo) | E[J] = 1/p_e in every case (work conservation); the rest is descriptive | gaps are not geometric whenever p_e < 1, at any battery size: Var(J) is 1.54 (k=1, η=0.5), 1.31 (k=2, η=1.75), 1.45 and 1.13 (k=η=2, 4) times the geometric value, and 0.88, 0.51, 0.39 times at (k,η) = (2,1), (3,1), (6,3). Eq. (4) against the exact gap law (δ=0.1): −16.2%, −3.8%, −0.4% at (1,0.5), (2,1.75), (4,3.85); +4.5%, +25.8%, +27.8% at (2,1), (3,1), (6,3). The means of eqs. (16) and (21) use E[J] only and are unaffected |
+| Estimator in the loop (EWMA η̂ + hysteresis), two-level rule, mixing bound; stationary, Markov-modulated, and step harvest (12 seeds, paired) | E21 | `experiments/e21_estimator.py` | descriptive (paired 95% CIs recorded) | cost vs known η ≤ +0.65±0.02% at integer η; fresher than the known-η fixed degree between integers (0.5–5.7%); fresher than every fixed degree from dwell 5 (0.5–4.6%) and by 7.7% under steps; settling 44 periods (γ=0.05); model only, harvest observed exactly |
+| Resolution of the recorded comparisons (minimum detectable difference, 5% level, 80% power) | — | `experiments/check_resolution.py` (reads recorded CSVs only) | descriptive: RESOLVED iff the 95% CI of the difference excludes zero; no multiplicity adjustment | 113 comparisons in 13 groups (those with recorded intervals or per-seed values). Tier 1 resolves 0.02–1.9% of the mean; Tier 2: atomic 0.1–0.6%, unified 1.8–3.5%, two-relay and relay-battery 1.3–48%. Marginal (would not survive a multiplicity correction): two-relay battery 32 at η_g=3 (+21±20%), relay battery 32 vs unconstrained (+8.1±6.0%). Unresolved (reported as ties): floor-greedy η=2.5, greedy η=4, fault-free route sets, placement at η=4, k=2 vs 3 at η=3 under bursty faults, affordable degrees in E16, two-relay battery 32 at η_g=1 and 6, relay battery 64 vs unconstrained. Not covered: prediction-error experiment (single long runs), delivery-versus-copies illustration (exact computation) |
+| Two-candidate policy vs exhaustive search over FIXED degrees | — | `experiments/e_policy.py` | rule = exhaustive optimum (count reported) | matched at all 11 energy levels (B=64, K_max=4); optimum beats the runner-up degree by 3.3–76% (paired, 95% half-widths ≤0.6 pp; `policy_sweep_ci.csv`) |
 | Prediction-error robustness (per-copy success q) | — | `experiments/e_robust.py` | descriptive | keep ⌊η⌋; reserve heuristic +50% |
-| Matched-budget + adaptive baselines + phase sets | — | `experiments/e_baselines.py` | descriptive | set-point dominates where energy binds; partial-firing rules ahead by 1.4% (floor-greedy, η=2) and 2.7%/2.5% (greedy/earliest-K, η=3); q=1 tie is by construction in this harness |
+| Matched-budget + adaptive baselines + phase sets | — | `experiments/e_baselines.py` | descriptive | set-point fresher where energy binds; partial-firing rules fresher by 1.4±0.3% (floor-greedy, η=2) and 2.7±0.1%/2.5±0.1% (greedy/earliest-K, η=3), ties at η=2.5 and η=4: the rule is the best single degree, not the best policy (Prop. 2); q=1 tie is by construction in this harness |
 | RUCoP-style MDP core (illustrative) | — | `experiments/e_rucop.py` | DP = 1−(1−q)^k on the symmetric diamond (< 10⁻⁹) | concave frontier; 94.7%/40% instance |
 | Tier-2 atomic all-or-nothing threshold | — | `tier2/run_r3_atomic.sh` | `r3_atomic_aggregate.py`: starvation ordering at low η; ties at η ≥ k; argmin non-decreasing in η | starvation penalty in dtnsim CGR (2.7× at η=1); admitted fractions within 0.7%; ties at η≥k fault-free |
 | Tier-2 unified (faults + atomic, both metrics) | E16 | `tier2/run_e16_unified.sh` | `e16_aggregate.py`: starvation ordering at η=1; argmin non-decreasing; check (ii) compares means only and is not significant (paired CIs in the text) | starvation side significant (argmin ≤ ⌊η⌋ at every η); degrees ≤ η tie within paired CIs (−44±131 s, −16±98 s) |
-| Tier-2 two-relay plan under faults: stock single-copy CGR vs k-copy router, and the controlled rerun (same router, batteries 5 and 32) | — | `tier2/run_r3_cgr.sh`, `tier2/run_r3_cgr_control.sh` | descriptive; paired per-seed CIs from `r3_cgr_control_aggregate.py` | original ratio 5.9–6.5× is NOT a hedging gain: same-router single copy reproduces it seed for seed at battery 5; with battery 32, two copies are staler at η_g=1.5, 2 (starvation) and one copy ties or wins at η_g=3, 6 (0.71P); bent-pipe relays ⇒ q_eff≈1 (the q→1 limit of eq. (30)); figure removed, reported in text |
+| Tier-2 two-relay plan under faults: stock single-copy CGR vs k-copy router, and the controlled rerun (same router, batteries 5 and 32) | — | `tier2/run_r3_cgr.sh`, `tier2/run_r3_cgr_control.sh` | descriptive; paired per-seed CIs from `r3_cgr_control_aggregate.py` | original ratio 5.9–6.5× is NOT a hedging gain: same-router single copy reproduces it seed for seed at battery 5; with battery 32, two copies are staler at η_g=1.5, 2 (starvation) and one copy ties or wins at η_g=3, 6 (0.71P); bent-pipe relays ⇒ q_eff≈1 (the q→1 limit of eq. (30)); battery 32: large ratio only at η_g=0.6, η_g=1 unresolved; reported in the text |
 | Tier-2 contact-capacity boundary (3 seeds) | E17 | `tier2/run_e17_capacity.sh` | descriptive (per-seed ratios) | per-seed loaded/unloaded delay ratios 1.00–1.03 to ρ=0.5 (one seed 1.12), 1.05–1.38 at ρ=1, 117–124 at ρ=2 |
 | Real-ephemeris residual law + pair scan | — | `tier2/make_tle_scenario.py`, `tier2/two_tle_rmin.py` | descriptive | 0.06% on the reference satellite; 40 pairs, residual-min ratio 0.41–0.95 by phase, mean 0.61 |
 | Heterogeneous chain composition (10 seeds) | — | `tier2/run_hetero_seeds.sh` | descriptive | per-seed ≤5.9%; mean 0.2% |
-| ION residual-law cross-check | — | `ion/run_capture.sh`, `ion/summarize.py` | |slope − 1| ≤ 0.05 | per-bundle slope 1.016 (95% CI 1.013–1.019, R²=0.998); the 1.6% excess is a two-population effect (window lag 0.55 s, gap lag 2.50 s = T_s) |
+| Heterogeneous chain, relay-battery sweep (10 seeds, each with its own plan) | — | `tier2/run_hetero_battery.sh`, `tier2/hetero_battery_aggregate.py` | descriptive (per-seed ratios to the same seed's energy-unconstrained run) | OPAoI ratio 11.2±0.6 (B=4), 8.2±0.5 (8), 1.56±0.13 (16), 1.08±0.05 (32), 1.01±0.01 (64, not resolved from 1); delivered 32% → 97%; illustration of the coupling, not a sizing rule |
+| ION residual-law cross-check (one run; descriptive) | — | `ion/run_capture.sh`, `ion/summarize.py`, `ion/dependence.py` (dependence-aware intervals from the raw per-bundle log in `ion/data/`) | |slope − 1| ≤ 0.05 | per-bundle slope 1.016 (R²=0.998); regression residuals are serially correlated (ACF 0.39 at lag 1, 0.71 at lag 8; ICC within a contact cycle 0.34); 47% of the single-line residual variance is lack of fit to two populations; Newey–West, cluster-robust, moving-block and cycle-bootstrap 95% intervals for the slope all lie within [1.0131, 1.0187], narrowest [1.0141, 1.0178] (classical [1.0132, 1.0188]); intercept half-width 0.08 → up to 0.13 s; gap arrivals only: slope 0.9997, every interval contains 1 (near-identity: bundles of a cycle are released together, to 22 ms); the 1.6% excess is a two-population effect (window lag 0.55 s, gap lag 2.51 s per cycle = T_s); cycle lags are a slow sawtooth (ACF 0.52 at lag 1, −0.39 at lag 9), so the mean lag is 2.51 ± 0.14 s (Newey–West, ≈50 effective cycles) |
 
 Seed counts are experiment-dependent (8–20 for Tier-1 sweeps; 10 for
-Tier-2 E16, two-relay, and heterogeneous; 5 for the atomic sweep; 3 for
-E17). Seeds are fixed in each script; the Tier-2 raw CSVs record the
+Tier-2 E16, two-relay, and heterogeneous, including the relay-battery
+sweep; 5 for the atomic sweep; 3 for E17). They were not set by a power
+analysis; `experiments/check_resolution.py` reports what each recorded
+comparison could resolve. Seeds are fixed in each script; the Tier-2 raw CSVs record the
 seed of every run, the Tier-1 CSVs record across-seed aggregates.
 
 Statistical conventions (as stated in the manuscript): across-seed means;
@@ -46,10 +60,14 @@ a quoted ± is a 95% Student-t CI unless stated to be a standard
 deviation; curves compared across k share the seed set (paired);
 "matches to x%" = max over the sweep of |sim − model|/model of the
 across-seed mean; pass criteria are in each script. CIs are recorded for
-E1–E2, E9, the matched-budget/adaptive/route-set/CGR-family experiments,
-E19, and the tail experiment; the policy, threshold, ceiling,
-finite-battery, bursty-harvest, renewal, and uncertainty sweeps record
-means only.
+E1–E2, E9, the matched-budget/adaptive/route-set/decision-rule
+experiments, the policy sweep (`policy_sweep_ci.csv`), E19, E20, E21,
+and the tail experiment; the threshold, ceiling, finite-battery,
+bursty-harvest (E15; repeated with paired seeds in E21), renewal,
+uncertainty, phase-mixing, and two-copy-gain sweeps record means only.
+The quoted Student-t quantile comes from a table that rounds the degrees
+of freedom down (12- and 20-seed intervals are 1–2% wider than exact). A difference between two schemes is reported
+as a finding only if its 95% interval excludes zero.
 
 Reproduced CSVs can be checked against the frozen paper dataset
 (`results/reference/`, `tier2/results/reference/`) with

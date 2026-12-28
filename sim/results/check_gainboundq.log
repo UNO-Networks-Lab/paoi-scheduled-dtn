@@ -1,0 +1,10 @@
+grid points: 840
+condition minimum margin: 0.067294 P at (delta,q,eta)=(0.02, 0.05, 8.0)
+bracket misses (candidate set clipped to [1,..]): 0
+proof steps on 200000 random points:
+  S1 identity, max |lhs - rhs|           : 2.13e-14
+  S2 bound on q*H_k, minimum slack        : -1.110e-16
+  S3 s_k/k non-increasing, minimum slack  : 4.912e-07
+  S4 increment condition, minimum margin  : 8.438e-03
+order-statistic profile: h^ord non-decreasing and optimum in the candidate set at all 880 points: True
+PASS

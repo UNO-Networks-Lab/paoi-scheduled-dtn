@@ -53,7 +53,7 @@ def main():
             "delivered", "delay_mean", "opaoi_mean"])
         w.writeheader()
         w.writerows([{kk: r[kk] for kk in w.fieldnames} for r in rows])
-    print(f"wrote {out}")
+    print(f"wrote {os.path.relpath(out, os.path.dirname(HERE))}")
 
     print("\nknee analysis (delay vs offered load; baseline = gpp=1.05):")
     kms = sorted({(r["k"], r["window_capacity_m"]) for r in rows})

@@ -76,7 +76,7 @@ dtnsim.node[1].app.destinationEid = "{', '.join([str(dst)] * n)}"
 dtnsim.node[1].app.size = "{', '.join([str(SIZE)] * n)}"
 """)
     print(f"K={K} relays {relays} -> dest {dst}; horizon={horizon}s, {n} updates")
-    print(f"wrote {cp}\nwrote {ini}")
+    print(f"wrote {os.path.relpath(cp, os.path.dirname(HERE))}\nwrote {os.path.relpath(ini, os.path.dirname(HERE))}")
 
 
 if __name__ == "__main__":

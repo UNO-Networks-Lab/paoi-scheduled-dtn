@@ -8,7 +8,7 @@ Model-exact validation of the manuscript's analytical results.
 
 ```
 montecarlo/        core library (importable)
-  residual.py      LEO residual-wait + AoI/PAoI process DES   (E1, E2)
+  residual.py      LEO residual-wait + AoI/OPAoI process DES  (E1, E2)
   battery.py       energy-queue chain, work-conservation       (E9, E10)
   stats.py         replication confidence intervals
 experiments/       runnable validation scripts (write CSV to results/)
@@ -46,14 +46,19 @@ VMs; any modern 4-core/8 GB machine is sufficient.
 | Run | Mode | Approx. time | Needs |
 |---|---|---|---|
 | any Tier-1 experiment `--quick` | smoke | seconds | Python 3.10+ |
-| `check_gainboundq.py` | full (analytic grid) | <1 s | Python |
+| `check_gainboundq.py` | full (proof cross-check + grid) | ~3 s | Python |
+| `check_mixing_bound.py`, `check_resolution.py` | full (closed form / recorded CSVs) | <1 s | Python |
+| `check_mixing_exact.py` | full (exact Markov decision problem on the battery state) | ~5 s | Python |
+| `check_gap_law.py` | full (exact battery chain) | ~3 s | Python |
+| `e21_estimator.py` | full (12 seeds, 24 processes) | ~1–2 min | Python |
 | Tier-1 experiment, full | paper statistics | ~1–15 min each | Python |
 | Tier-2 single R1 run | one dtnsim run | <1 min | OMNeT++ + dtnsim |
 | `run_e16_unified.sh`, `run_r3_cgr.sh` | full (10 seeds) | ~30–60 min | OMNeT++ + dtnsim |
 | `run_r3_atomic.sh`, `run_e17_capacity.sh` | full | ~15–40 min | OMNeT++ + dtnsim |
 | `run_hetero_seeds.sh` | full (10 seeds) | ~10 min | OMNeT++ + dtnsim |
+| `run_hetero_battery.sh` | full (10 seeds x 6 runs) | ~15 min | OMNeT++ + dtnsim |
 | `make_tle_scenario.py`, `two_tle_rmin.py --scan 40` | full | minutes | Python + Skyfield 1.48 |
-| ION cross-check (`ion/run_capture.sh 60 ...`) | full | ~65 min (real-time plan) | ION-DTN 4.1.4 |
+| ION cross-check (`ion/run_capture.sh 60 ...`) | full | ~2 h (real-time plan, 120 periods) | ION-DTN 4.1.4 |
 
 Scripts write into `results/` (or `tier2/results/`); the committed paper
 dataset is frozen under `results/reference/` and `tier2/results/reference/`,
@@ -86,18 +91,36 @@ bit-for-bit; Tier-2 matches to seed noise given the pinned dtnsim commit.
 - `e7_e8_threshold.py` — E7 unimodality + k\*, E8 monotonicity/saturation.
 - `e9_battery.py` — E9 work conservation + E10 M/D/1 limit.
 - `e11_finiteB.py` — E11 finite-battery conservative shift.
-- `e12_e13_renewal.py` — E13 renewal residual law + E12 AoI/PAoI inversion.
+- `e12_e13_renewal.py` — E13 renewal residual law + E12 AoI/OPAoI inversion.
 - `e_ceiling.py` — E14 ceiling branch of the two-candidate rule.
 - `e15_correlated.py` — E15 Markov-modulated (bursty) harvest.
 - `e18_uncertain.py` — E18 uncertainty objective (Proposition 1).
 - `e19_bursty_faults.py` — E19 correlated (two-state Markov) route faults: robustness of the two-candidate degree and of the hedge to fault persistence.
 - `e20_order.py` — E20 order-preservation frequency on the heterogeneous chain (FIFO segments, two generation cadences).
-- `e_cgr_family.py` — CGR-family comparison: E-CGR (energy-validated single copy with reserve), RUCoP (delivery-max), RUCoP route set + degree cap, ours (CGR order), ours + per-bundle phase-aware placement.
-- `check_gainboundq.py` — Proposition-1 increment condition over a
-  (δ, q, η) grid.
+- `e_cgr_family.py` — decision rules on one synthetic single-hop instance: E-CGR-style (energy-validated single copy with reserve), RUCoP-style (delivery-max), RUCoP-style route set + degree cap, the degree rule (CGR order), the degree rule + per-bundle phase-aware placement. Decision rules, not the multi-hop protocols; 3DEHR is not implemented.
+- `e21_estimator.py` — E21 the degree rule with the energy-adequacy estimator (EWMA + hysteresis) in the loop, a two-level rule, and the degree-mixing bound; stationary, Markov-modulated, and step-changing harvest (paired seeds).
+- `check_gainboundq.py` — Proposition-1(iv) increment condition: numerical
+  cross-check of each step of the proof, the (δ, q, η) grid, and the
+  order-statistic profile.
+- `check_mixing_bound.py` — Proposition-2 degree-mixing bound: price of
+  one fixed degree (closed form), E21 against the bound, and the same
+  comparison under independent route failures (fixed degree against the
+  best two-degree mixture; no bound is proved there).
+- `check_mixing_exact.py` — exact optimum over battery-feedback degree
+  policies at a finite battery (fractional Markov decision problem,
+  Dinkelbach iteration): the bound is never violated and is approached,
+  not attained, as the battery grows.
+- `check_gap_law.py` — exact law of the gaps between firings of the
+  all-or-nothing battery chain: the gaps are not geometric whenever
+  p_e < 1 (variance 0.39 to 1.54 times the geometric value), and the
+  geometric-gap residual of eq. (4) is off by −16% to +28% away from the
+  two candidate degrees (within 4% at them).
+- `check_resolution.py` — minimum detectable difference of the 113
+  comparisons for which across-seed intervals or per-seed values are
+  recorded (reads the CSVs; runs no simulation).
 - `e_tail.py` — closed-form PAoI tail / CCDF.
 - `e_policy.py` — two-candidate policy vs exhaustive search.
-- `e_robust.py` — prediction-error (α) robustness.
+- `e_robust.py` — prediction-error robustness (per-copy success q).
 - `e_baselines.py` — matched-budget, adaptive (greedy/set-point), and
   phase-set baselines.
 - `e_rucop.py` — RUCoP-style MDP core (illustrative frontier).
@@ -108,4 +131,4 @@ bit-for-bit; Tier-2 matches to seed noise given the pinned dtnsim commit.
 `results/*.csv`, figures via `../figs/make_figures.py`). Note
 the R3 optimizer is `k*∈{⌊η⌋,⌈η⌉}` (skip-aware), with `⌊η⌋` the
 conservative no-starvation rule; E7/E8 used integer η (where they
-coincide). The Tier-2 DTN-realistic (dtnsim/CGR) study is in `tier2/`.
+coincide). The Tier-2 protocol-level (dtnsim/CGR) study is in `tier2/`.

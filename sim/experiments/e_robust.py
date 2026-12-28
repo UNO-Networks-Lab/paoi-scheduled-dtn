@@ -63,7 +63,7 @@ def main():
         w.writeheader(); w.writerows(rows)
     print("\n=> argmin-k stays at floor(eta) for every alpha: the threshold is robust to")
     print("   prediction error; the reserve rule floor(alpha*eta) only worsens PAoI.")
-    print(f"-> wrote {os.path.join(RESULTS, 'robust_kstar.csv')}")
+    print("-> wrote results/robust_kstar.csv")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
-# Tier-2 — DTN-realistic validation (OMNeT++ + dtnsim, Bundle Protocol/CGR)
+# Tier-2 — protocol-level simulation (OMNeT++ + dtnsim, Bundle Protocol/CGR)
 
-Corroborates the analytical results in a real Bundle-Protocol / Contact
-Graph Routing stack, complementing the model-exact Tier-1 Monte-Carlo
+Corroborates a subset of the analytical results in a simulated
+Bundle-Protocol / Contact Graph Routing stack, complementing the model-exact Tier-1 Monte-Carlo
 (`../montecarlo`, `../experiments`). The recorded outputs in `results/`
 were produced on a stock Ubuntu VM; the scripts are host-agnostic (see
 *Portability* below). Experiment→claim mapping: `../VALIDATION.md`.
@@ -106,16 +106,17 @@ Sweeps (each writes its CSV under `results/`):
 ./run_e16_unified.sh     # unified faults+atomic experiment (10 seeds)
 ./run_e17_capacity.sh    # contact-capacity boundary (3 seeds)
 ./run_hetero_seeds.sh    # heterogeneous 3-segment chain (10 seeds)
+./run_hetero_battery.sh  # the same chain with finite relay batteries (10 seeds x 5 capacities)
 ./run_policy_sweep.sh    # k in {1..4} policy comparison
 ```
 
 ## Recorded results
 
-### R1 — residual law in real CGR (`results/results_leo_summary.txt`)
+### R1 — residual law in dtnsim's CGR (`results/results_leo_summary.txt`)
 
 1129/1147 delivered over the periodic plan; **mean delivery delay
 2453.92 s vs closed form E[R]=(P−W)²/2P=2454.1 s** (within 0.01%); delay histogram = the full mixed residual law (atom ≈δ at 0 +
-uniform slab on (0,G]); mean per-reset PAoI 5450 s ≈ G + finite-horizon
+uniform slab on (0,G]); mean outage-peak age (OPAoI) 5450 s ≈ G + finite-horizon
 offset, mean AoI 2554 s ≈ E[R] + same offset.
 
 ### Phase mixing — support for the fixed-plan approximation (`results/relay_summary.txt`)
@@ -128,17 +129,18 @@ mixing from locking:
 | incommensurate (P1=5736, P2=4500) | 4425 | 2086 | 2072 | variance adds — supports the fixed-plan mixing **approximation** |
 | commensurate (P2=P1, offset P/2) | 5306 | 1657 | 1630 | phases locked — no added variance (predicted failure mode) |
 
-Scoping (matches the manuscript): the mixing lemma is *exact* for
+Scoping (matches the manuscript): the random-offset mixing property is *exact* for
 random-offset ensembles; for a single fixed co-period plan, downstream
 independence is an engineering approximation whose validity this
-experiment measures in a real CGR stack — and whose failure the
+experiment measures in a simulated CGR stack — and whose failure the
 commensurate row reproduces.
 
-### Renewal law + AoI/PAoI inversion (`results/renewal_summary.txt`)
+### Renewal law + AoI/OPAoI inversion (`results/renewal_summary.txt`)
 
-Gamma gaps, CV ∈ {0.5, 1, 2}: residual law E[V²]/2E[C] matches to
-<0.5%; mean AoI and mean per-reset PAoI invert at high CV (10402 vs
-7704 at CV=1.88), the manuscript's inversion regime, in real CGR.
+Gamma gaps, nominal CV ∈ {0.5, 1, 2} (realized 0.48, 1.04, 1.88): residual
+law E[V²]/2E[C] matches to <0.5%; mean AoI and mean OPAoI invert at high
+CV (10402 vs 7704 at CV=1.88), the manuscript's inversion regime, in
+dtnsim's CGR.
 
 ### Energy–replication threshold, spray variant (`results/r3_sweep.txt`) — preliminary
 
@@ -182,18 +184,21 @@ the manuscript's eq. (30). With battery 32 and η_g ≥ 1.5 a single copy is as 
 or fresher: mean OPAoI 0.71P for one copy; two copies are staler by
 0.49 ± 0.06P (η_g=1.5), 0.46 ± 0.07P (2.0), 0.15 ± 0.14P (3.0), and tie at
 6.0 (0.05 ± 0.11P; paired per-seed differences, 95% CIs). The large ratio
-survives only where the source cannot keep up with its own updates
-(battery 5, or η_g < 1). Under these stall-type faults, which CGR routes
-around, the outcome is the oracle tie of the manuscript's Remark 8, so
-the manuscript reports the controlled result in text and no longer shows
-the two-relay figure; the hedge is established model-exactly
+survives only where the source cannot keep up with its own updates:
+with battery 5 at every energy level, and with battery 32 only at
+η_g = 0.6 (7.7P against 1.3P). With battery 32, η_g = 1 is the
+transition (1.5P against 1.2P; not resolved). Under these stall-type
+faults, which CGR routes around, one copy already attains the minimum
+over the relays (the q→1 limit of eq. (30), not the fault-free oracle
+tie), so the manuscript reports the controlled result in text; the
+hedge as a function of the per-pass success q is computed model-exactly
 (`e_baselines.py`, `e19_bursty_faults.py`). The `recv` column counts
 received copies, so for two copies it includes duplicates.
 
 ### Atomic all-or-nothing threshold (`results/r3_atomic.csv`)
 
 With atomic admission (fire k copies only if battery ≥ ke), the
-starvation penalty appears in real CGR: at η=1, k=3 is 2.7× worse than
+starvation penalty appears in dtnsim's CGR: at η=1, k=3 is 2.7× worse than
 k=1; admitted fraction matches the theory to within 0.7%; at η≥k under a
 fault-free deterministic plan the degrees tie — the replication benefit
 requires route uncertainty, exactly the manuscript's framing.
@@ -212,7 +217,7 @@ per-pass success is close to one here.
 
 ### E17 — contact-capacity boundary (`results/e17_capacity.csv`)
 
-Window capacity fixed at m bundles, offered rate swept ~1→16 per
+Window capacity fixed at M=8 bundles, offered rate swept ~1→16 per
 period, 3 seeds, M=64 as the unloaded control on the same seeds.
 Per-seed loaded/unloaded delay ratios for one copy: 1.00–1.03 up to
 ρ=0.5 (one seed 1.12 at the lowest load), 1.05–1.38 at ρ=1, and
@@ -234,3 +239,14 @@ the near-independent pair matches the product formula to 4.3%.
 
 3-segment LEO+UAV+terrestrial chain, 10 seeds: end-to-end mean delay
 vs the composed per-segment laws — per-seed deviation ≤5.9%, mean 0.2%.
+
+Relay-battery sweep (`results/hetero_battery_seeds.csv`, per-seed rows in
+`results/hetero_battery_raw.csv`; `run_hetero_battery.sh`): the same ten
+seeds, each with its own realized plan, with a finite battery at the UAV
+and LEO relays (harvest 0.02 copies/s, initially full). Mean OPAoI
+relative to the same seed's energy-unconstrained run: 11.2±0.6 at 4
+copies (32% delivered), 8.2±0.5 at 8, 1.56±0.13 at 16, 1.08±0.05 at 32,
+1.01±0.01 at 64 (not resolved from 1). One chain, one harvest rate, one
+cadence: an illustration of the coupling, not a sizing rule.
+`results/hetero_battery.csv` is the earlier single-seed (seed 7) sweep,
+which `SEEDS=7 ./run_hetero_battery.sh` reproduces exactly.

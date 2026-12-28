@@ -215,7 +215,7 @@ def main():
     with open(os.path.join(RESULTS, "cgr_family.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
-    print(f"-> wrote {os.path.join(RESULTS, 'cgr_family.csv')}")
+    print("-> wrote results/cgr_family.csv")
 
 
 if __name__ == "__main__":

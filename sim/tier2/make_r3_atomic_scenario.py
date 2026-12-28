@@ -89,7 +89,7 @@ dtnsim.node[1].app.start = "{', '.join(map(str, starts))}"
 dtnsim.node[1].app.destinationEid = "{', '.join(['5'] * n)}"
 dtnsim.node[1].app.size = "{', '.join([str(SIZE)] * n)}"
 """)
-    print(f"seed {seed}: off0={off0:.1f}s -> {ini}")
+    print(f"seed {seed}: off0={off0:.1f}s -> {os.path.relpath(ini, os.path.dirname(HERE))}")
 
 
 def main():
@@ -106,7 +106,7 @@ def main():
         f.write("\n".join(lines) + "\n")
     print(f"P={P} W={W} offsets={OFFSETS} GEN={GEN} horizon={HORIZON}s "
           f"({len(lines) - 1} contact lines)")
-    print(f"wrote {cp}")
+    print(f"wrote {os.path.relpath(cp, os.path.dirname(HERE))}")
     for s in range(1, args.seeds + 1):
         write_ini(s)
 

@@ -1,0 +1,128 @@
+decision boundaries of the rule (delta=0.1): 1->2 at 1.721, 2->3 at 2.780, 3->4 at 3.824, 4->5 at 4.857, 5->6 at 5.881
+
+A. stationary i.i.d. harvest (param = eta)  (gamma=0.05, band=0.1; mean +- 95% CI over 12 seeds; costs are paired per-seed differences in %)
+param   k_known k_best  PAoI_est            PAoI_known  cost_vs_known     cost_vs_best      frac@ref  sw/1000  rmse
+  0.50  1       1      2.4090+-0.0027  2.4090      +0.00+-0.00%   +0.00+-0.00%  1.000       0.0  0.113  two-level 2.4090+-0.0027  bound 2.4100
+  1.00  1       1      1.4177+-0.0012  1.4177      -0.00+-0.00%   -0.00+-0.00%  1.000       0.0  0.160  two-level 1.4177+-0.0012  bound 1.4100
+  1.50  1       1      1.3904+-0.0005  1.4101      -1.39+-0.04%   -1.39+-0.04%  0.880      14.1  0.196  two-level 1.3290+-0.0003  bound 1.3290
+  1.72  1       1      1.3295+-0.0006  1.4101      -5.71+-0.04%   -5.71+-0.04%  0.503      28.7  0.210  two-level 1.2933+-0.0003  bound 1.2934
+  2.00  2       2      1.2619+-0.0006  1.2559      +0.48+-0.03%   +0.48+-0.03%  0.914      11.7  0.227  two-level 1.2559+-0.0008  bound 1.2480
+  2.50  2       2      1.2379+-0.0003  1.2480      -0.81+-0.02%   -0.81+-0.02%  0.874      17.6  0.253  two-level 1.2087+-0.0003  bound 1.2085
+  2.78  2       2      1.2085+-0.0004  1.2480      -3.17+-0.03%   -3.17+-0.03%  0.501      34.6  0.268  two-level 1.1866+-0.0003  bound 1.1864
+  3.00  3       3      1.1846+-0.0005  1.1769      +0.65+-0.02%   +0.65+-0.02%  0.801      24.8  0.277  two-level 1.1769+-0.0005  bound 1.1690
+  3.50  3       3      1.1630+-0.0003  1.1690      -0.51+-0.02%   -0.51+-0.02%  0.861      22.1  0.300  two-level 1.1459+-0.0002  bound 1.1461
+  3.82  3       3      1.1463+-0.0002  1.1690      -1.94+-0.02%   -1.94+-0.02%  0.507      38.9  0.313  two-level 1.1317+-0.0002  bound 1.1314
+  4.00  4       4      1.1360+-0.0002  1.1312      +0.42+-0.02%   +0.42+-0.02%  0.713      34.4  0.320  two-level 1.1312+-0.0004  bound 1.1231
+  5.00  5       5      1.1035+-0.0002  1.1019      +0.14+-0.02%   +0.14+-0.02%  0.653      40.9  0.357  two-level 1.1019+-0.0003  bound 1.0936
+  6.00  6       6      1.0810+-0.0002  1.0819      -0.09+-0.03%   -0.09+-0.03%  0.622      42.9  0.392  two-level 1.0819+-0.0004  bound 1.0733
+  8.00  6       6      1.0732+-0.0001  1.0732      -0.00+-0.00%   -0.00+-0.00%  1.000       0.0  0.453  two-level 1.0732+-0.0001  bound 1.0733
+
+B. Markov-modulated harvest, mean eta = 3 (param = mean dwell; frac@ref is against the regime's degree)  (gamma=0.05, band=0.1; mean +- 95% CI over 12 seeds; costs are paired per-seed differences in %)
+param   k_known k_best  PAoI_est            PAoI_known  cost_vs_known     cost_vs_best      frac@ref  sw/1000  rmse
+  1.00  3       3      1.1844+-0.0004  1.1769      +0.64+-0.05%   +0.64+-0.05%  0.001      28.7  1.563  vs regime-aware -6.48+-0.02%
+  2.00  3       3      1.1890+-0.0004  1.1825      +0.54+-0.02%   +0.54+-0.02%  0.007      39.0  1.544  vs regime-aware -6.10+-0.03%
+  5.00  3       3      1.1937+-0.0004  1.1999      -0.52+-0.06%   -0.52+-0.06%  0.042      49.3  1.490  vs regime-aware -5.77+-0.03%
+ 10.00  3       3      1.1967+-0.0005  1.2239      -2.22+-0.08%   -2.22+-0.08%  0.110      51.5  1.416  vs regime-aware -5.53+-0.03%
+ 20.00  3       2      1.2036+-0.0007  1.2618      -4.61+-0.13%   -3.66+-0.05%  0.232      49.6  1.291  vs regime-aware -4.96+-0.02%
+ 50.00  3       2      1.2199+-0.0016  1.3320      -8.42+-0.19%   -3.57+-0.07%  0.445      41.8  1.061  vs regime-aware -3.66+-0.03%
+100.00  3       2      1.2323+-0.0019  1.3863     -11.11+-0.18%   -4.62+-0.08%  0.595      34.9  0.864  vs regime-aware -2.66+-0.03%
+
+C. step changes 1.5 <-> 4.5 every 500 periods  (gamma=0.05, band=0.1; mean +- 95% CI over 12 seeds; costs are paired per-seed differences in %)
+param   k_known k_best  PAoI_est            PAoI_known  cost_vs_known     cost_vs_best      frac@ref  sw/1000  rmse
+500.00  3       2      1.2494+-0.0004  1.4684     -14.91+-0.04%   -7.69+-0.05%  0.789      24.6  0.511  vs regime-aware -1.34+-0.03%
+
+sensitivity to the smoothing weight and the band (cost vs known-eta set-point, %; frac at reference degree)
+  scenario A, param 2.78:
+    gamma=0.01  band=0.1  cost  -2.47+-0.06%  vs best fixed  -2.47%  frac 0.503  sw/1000 3.7
+    gamma=0.01  band=0.3  cost  -0.20+-0.05%  vs best fixed  -0.20%  frac 0.490  sw/1000 0.3
+    gamma=0.02  band=0.1  cost  -3.14+-0.04%  vs best fixed  -3.14%  frac 0.503  sw/1000 10.3
+    gamma=0.02  band=0.3  cost  -1.53+-0.04%  vs best fixed  -1.53%  frac 0.482  sw/1000 2.0
+    gamma=0.05  band=0.1  cost  -3.17+-0.03%  vs best fixed  -3.17%  frac 0.501  sw/1000 34.6
+    gamma=0.05  band=0.3  cost  -3.21+-0.03%  vs best fixed  -3.21%  frac 0.492  sw/1000 11.2
+    gamma=0.1   band=0.1  cost  -3.14+-0.02%  vs best fixed  -3.14%  frac 0.504  sw/1000 78.6
+    gamma=0.1   band=0.3  cost  -3.21+-0.02%  vs best fixed  -3.21%  frac 0.495  sw/1000 33.4
+    gamma=0.2   band=0.1  cost  -3.03+-0.02%  vs best fixed  -3.03%  frac 0.498  sw/1000 186.2
+    gamma=0.2   band=0.3  cost  -3.15+-0.02%  vs best fixed  -3.15%  frac 0.496  sw/1000 98.5
+  scenario A, param 3.0:
+    gamma=0.01  band=0.1  cost  -0.07+-0.02%  vs best fixed  -0.07%  frac 0.981  sw/1000 0.4
+    gamma=0.01  band=0.3  cost  -0.00+-0.00%  vs best fixed  -0.00%  frac 1.000  sw/1000 0.0
+    gamma=0.02  band=0.1  cost  -0.11+-0.02%  vs best fixed  -0.11%  frac 0.920  sw/1000 4.0
+    gamma=0.02  band=0.3  cost  -0.00+-0.01%  vs best fixed  -0.00%  frac 0.983  sw/1000 0.2
+    gamma=0.05  band=0.1  cost  +0.65+-0.02%  vs best fixed  +0.65%  frac 0.801  sw/1000 24.8
+    gamma=0.05  band=0.3  cost  +0.26+-0.02%  vs best fixed  +0.26%  frac 0.862  sw/1000 6.5
+    gamma=0.1   band=0.1  cost  +1.14+-0.02%  vs best fixed  +1.14%  frac 0.699  sw/1000 74.8
+    gamma=0.1   band=0.3  cost  +0.93+-0.02%  vs best fixed  +0.93%  frac 0.742  sw/1000 29.2
+    gamma=0.2   band=0.1  cost  +1.47+-0.02%  vs best fixed  +1.47%  frac 0.570  sw/1000 197.1
+    gamma=0.2   band=0.3  cost  +1.32+-0.03%  vs best fixed  +1.32%  frac 0.606  sw/1000 105.4
+  scenario A, param 5.0:
+    gamma=0.01  band=0.1  cost  -0.27+-0.02%  vs best fixed  -0.27%  frac 0.843  sw/1000 3.1
+    gamma=0.01  band=0.3  cost  +0.03+-0.01%  vs best fixed  +0.03%  frac 0.953  sw/1000 0.2
+    gamma=0.02  band=0.1  cost  -0.10+-0.03%  vs best fixed  -0.10%  frac 0.753  sw/1000 10.7
+    gamma=0.02  band=0.3  cost  -0.16+-0.03%  vs best fixed  -0.16%  frac 0.825  sw/1000 2.4
+    gamma=0.05  band=0.1  cost  +0.14+-0.02%  vs best fixed  +0.14%  frac 0.653  sw/1000 40.9
+    gamma=0.05  band=0.3  cost  +0.08+-0.03%  vs best fixed  +0.08%  frac 0.685  sw/1000 14.9
+    gamma=0.1   band=0.1  cost  +0.23+-0.03%  vs best fixed  +0.23%  frac 0.566  sw/1000 107.6
+    gamma=0.1   band=0.3  cost  +0.20+-0.03%  vs best fixed  +0.20%  frac 0.592  sw/1000 50.6
+    gamma=0.2   band=0.1  cost  +0.38+-0.03%  vs best fixed  +0.38%  frac 0.454  sw/1000 265.2
+    gamma=0.2   band=0.3  cost  +0.31+-0.03%  vs best fixed  +0.31%  frac 0.476  sw/1000 161.2
+  scenario B, param 10.0:
+    gamma=0.01  band=0.1  cost  -1.55+-0.07%  vs best fixed  -1.55%  frac 0.003  sw/1000 6.3
+    gamma=0.01  band=0.3  cost  -0.42+-0.06%  vs best fixed  -0.42%  frac 0.001  sw/1000 2.1
+    gamma=0.02  band=0.1  cost  -2.25+-0.08%  vs best fixed  -2.25%  frac 0.023  sw/1000 16.8
+    gamma=0.02  band=0.3  cost  -1.74+-0.07%  vs best fixed  -1.74%  frac 0.013  sw/1000 7.5
+    gamma=0.05  band=0.1  cost  -2.22+-0.08%  vs best fixed  -2.22%  frac 0.110  sw/1000 51.5
+    gamma=0.05  band=0.3  cost  -2.37+-0.09%  vs best fixed  -2.37%  frac 0.079  sw/1000 30.6
+    gamma=0.1   band=0.1  cost  -1.53+-0.07%  vs best fixed  -1.53%  frac 0.217  sw/1000 116.3
+    gamma=0.1   band=0.3  cost  -1.89+-0.07%  vs best fixed  -1.89%  frac 0.180  sw/1000 76.4
+    gamma=0.2   band=0.1  cost  -0.51+-0.07%  vs best fixed  -0.51%  frac 0.318  sw/1000 252.5
+    gamma=0.2   band=0.3  cost  -0.83+-0.08%  vs best fixed  -0.83%  frac 0.293  sw/1000 176.4
+  scenario B, param 20.0:
+    gamma=0.01  band=0.1  cost  -2.67+-0.10%  vs best fixed  -1.70%  frac 0.021  sw/1000 7.8
+    gamma=0.01  band=0.3  cost  -1.48+-0.08%  vs best fixed  -0.49%  frac 0.009  sw/1000 3.5
+    gamma=0.02  band=0.1  cost  -3.97+-0.11%  vs best fixed  -3.01%  frac 0.078  sw/1000 18.2
+    gamma=0.02  band=0.3  cost  -3.02+-0.10%  vs best fixed  -2.05%  frac 0.048  sw/1000 10.1
+    gamma=0.05  band=0.1  cost  -4.61+-0.13%  vs best fixed  -3.66%  frac 0.232  sw/1000 49.6
+    gamma=0.05  band=0.3  cost  -4.79+-0.13%  vs best fixed  -3.84%  frac 0.176  sw/1000 32.8
+    gamma=0.1   band=0.1  cost  -3.69+-0.12%  vs best fixed  -2.73%  frac 0.357  sw/1000 107.7
+    gamma=0.1   band=0.3  cost  -4.08+-0.11%  vs best fixed  -3.12%  frac 0.318  sw/1000 71.3
+    gamma=0.2   band=0.1  cost  -2.81+-0.12%  vs best fixed  -1.83%  frac 0.431  sw/1000 230.4
+    gamma=0.2   band=0.3  cost  -3.04+-0.13%  vs best fixed  -2.07%  frac 0.417  sw/1000 155.4
+  scenario B, param 50.0:
+    gamma=0.01  band=0.1  cost  -4.39+-0.21%  vs best fixed  +0.68%  frac 0.102  sw/1000 8.8
+    gamma=0.01  band=0.3  cost  -3.29+-0.21%  vs best fixed  +1.83%  frac 0.060  sw/1000 5.1
+    gamma=0.02  band=0.1  cost  -6.31+-0.20%  vs best fixed  -1.35%  frac 0.235  sw/1000 17.3
+    gamma=0.02  band=0.3  cost  -4.96+-0.19%  vs best fixed  +0.07%  frac 0.159  sw/1000 11.6
+    gamma=0.05  band=0.1  cost  -8.42+-0.19%  vs best fixed  -3.57%  frac 0.445  sw/1000 41.8
+    gamma=0.05  band=0.3  cost  -8.21+-0.20%  vs best fixed  -3.35%  frac 0.381  sw/1000 28.3
+    gamma=0.1   band=0.1  cost  -7.68+-0.21%  vs best fixed  -2.79%  frac 0.532  sw/1000 92.9
+    gamma=0.1   band=0.3  cost  -7.91+-0.20%  vs best fixed  -3.03%  frac 0.514  sw/1000 56.0
+    gamma=0.2   band=0.1  cost  -7.26+-0.22%  vs best fixed  -2.35%  frac 0.537  sw/1000 207.9
+    gamma=0.2   band=0.3  cost  -7.36+-0.21%  vs best fixed  -2.46%  frac 0.539  sw/1000 129.4
+  scenario B, param 100.0:
+    gamma=0.01  band=0.1  cost  -6.15+-0.19%  vs best fixed  +0.70%  frac 0.229  sw/1000 8.2
+    gamma=0.01  band=0.3  cost  -4.90+-0.18%  vs best fixed  +2.04%  frac 0.146  sw/1000 5.5
+    gamma=0.02  band=0.1  cost  -8.45+-0.21%  vs best fixed  -1.77%  frac 0.413  sw/1000 14.4
+    gamma=0.02  band=0.3  cost  -6.94+-0.19%  vs best fixed  -0.15%  frac 0.306  sw/1000 10.6
+    gamma=0.05  band=0.1  cost -11.11+-0.18%  vs best fixed  -4.62%  frac 0.595  sw/1000 34.9
+    gamma=0.05  band=0.3  cost -10.60+-0.18%  vs best fixed  -4.08%  frac 0.555  sw/1000 21.7
+    gamma=0.1   band=0.1  cost -10.78+-0.18%  vs best fixed  -4.26%  frac 0.624  sw/1000 83.5
+    gamma=0.1   band=0.3  cost -10.83+-0.19%  vs best fixed  -4.32%  frac 0.625  sw/1000 45.2
+    gamma=0.2   band=0.1  cost -10.66+-0.19%  vs best fixed  -4.14%  frac 0.582  sw/1000 197.3
+    gamma=0.2   band=0.3  cost -10.68+-0.18%  vs best fixed  -4.16%  frac 0.592  sw/1000 117.5
+  scenario C, param 500.0:
+    gamma=0.01  band=0.1  cost -10.05+-0.03%  vs best fixed  -2.42%  frac 0.531  sw/1000 6.0  settle mean 234.0 / p90 343.0 periods
+    gamma=0.01  band=0.3  cost  -8.04+-0.02%  vs best fixed  -0.24%  frac 0.331  sw/1000 4.8  settle mean 334.6 / p90 500.0 periods
+    gamma=0.02  band=0.1  cost -12.81+-0.03%  vs best fixed  -5.41%  frac 0.748  sw/1000 7.4  settle mean 115.1 / p90 170.0 periods
+    gamma=0.02  band=0.3  cost -11.59+-0.04%  vs best fixed  -4.08%  frac 0.646  sw/1000 6.0  settle mean 175.5 / p90 312.0 periods
+    gamma=0.05  band=0.1  cost -14.91+-0.04%  vs best fixed  -7.69%  frac 0.789  sw/1000 24.6  settle mean 44.2 / p90 67.0 periods
+    gamma=0.05  band=0.3  cost -14.34+-0.04%  vs best fixed  -7.06%  frac 0.805  sw/1000 10.5  settle mean 61.6 / p90 106.0 periods
+    gamma=0.1   band=0.1  cost -15.18+-0.03%  vs best fixed  -7.98%  frac 0.721  sw/1000 73.6  settle mean 21.0 / p90 33.0 periods
+    gamma=0.1   band=0.3  cost -15.05+-0.03%  vs best fixed  -7.84%  frac 0.748  sw/1000 32.6  settle mean 27.7 / p90 47.0 periods
+    gamma=0.2   band=0.1  cost -15.40+-0.03%  vs best fixed  -8.22%  frac 0.623  sw/1000 187.0  settle mean 10.1 / p90 17.0 periods
+    gamma=0.2   band=0.3  cost -15.37+-0.03%  vs best fixed  -8.18%  frac 0.642  sw/1000 105.1  settle mean 12.7 / p90 22.0 periods
+
+-> wrote results/e21_estimator.csv and e21_estimator_raw.csv
+
+real	1m11.283s
+user	26m15.779s
+sys	0m0.911s

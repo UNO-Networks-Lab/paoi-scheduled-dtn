@@ -84,8 +84,8 @@ def main():
     nc = write_contact_plan(cp)
     nb = write_ini(ini, "./contactPlan/leo.txt")
     print(f"horizon={HORIZON}s ({N_PERIODS} periods), delta={W/P:.4f}")
-    print(f"wrote {cp}  ({nc} contacts)")
-    print(f"wrote {ini}  ({nb} generation epochs)")
+    print(f"wrote {os.path.relpath(cp, os.path.dirname(HERE))}  ({nc} contacts)")
+    print(f"wrote {os.path.relpath(ini, os.path.dirname(HERE))}  ({nb} generation epochs)")
 
 
 if __name__ == "__main__":

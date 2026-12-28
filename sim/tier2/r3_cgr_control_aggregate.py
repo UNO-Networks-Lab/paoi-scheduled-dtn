@@ -62,7 +62,7 @@ def main():
         print(f"{r['cap']:>3} {r['eta_g']:5.2f} | {r['kc1_opaoi_P']:6.2f}±{r['kc1_ci']:4.2f}"
               f"  {r['kc2_opaoi_P']:6.2f}±{r['kc2_ci']:4.2f}  | "
               f"{r['paired_diff_kc2_minus_kc1_P']:+6.3f}±{r['paired_diff_ci']:.3f}")
-    print(f"wrote {OUT}")
+    print(f"wrote {os.path.relpath(OUT, os.path.dirname(HERE))}")
 
 
 if __name__ == "__main__":

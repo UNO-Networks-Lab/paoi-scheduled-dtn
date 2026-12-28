@@ -54,4 +54,4 @@ cd "$BASE"
 ./stop_ion.sh >> "$RAWLOG.meta" 2>&1
 
 python3 summarize.py "$RAWLOG" "$SENTLOG" "$START" > "$RESULTS"
-echo "run_capture: done, results in $RESULTS" >> "$RAWLOG.meta"
+echo "run_capture: done, results in $(basename "$RESULTS")" >> "$RAWLOG.meta"

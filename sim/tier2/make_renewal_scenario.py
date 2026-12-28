@@ -96,7 +96,7 @@ dtnsim.node[1].app.size = "{', '.join([str(SIZE)]*n)}"
     print(f"  predicted mean delay Y = E[V^2]/2E[C] = {EV2/(2*EC):.1f}")
     print(f"  predicted mean PAoI ~ E[V] = {EV:.1f}; "
           f"inversion (PAoI<AoI)? CV^2>1 -> {cv_real**2 > 1}")
-    print(f"  wrote {cp}\n  wrote {ini}")
+    print(f"  wrote {os.path.relpath(cp, os.path.dirname(HERE))}\n  wrote {os.path.relpath(ini, os.path.dirname(HERE))}")
 
 
 if __name__ == "__main__":

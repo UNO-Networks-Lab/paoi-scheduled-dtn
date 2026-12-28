@@ -47,7 +47,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print(f"wrote {out}")
+    print(f"wrote {os.path.relpath(out, os.path.dirname(HERE))}")
 
     pm = {(r["eta"], r["k"]): r["paoi_mean"] for r in rows}
     for eta in etas:

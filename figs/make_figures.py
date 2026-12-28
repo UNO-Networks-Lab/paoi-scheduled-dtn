@@ -61,9 +61,8 @@ def fig_e2():
 \addlegendentry{{mean AoI $=T_s+\tfrac{{P}}{{2}}(1-\delta)^2$}}
 \end{{axis}}
 \end{{tikzpicture}}
-\caption{{Result~1 (E1/E2): simulated mean AoI and OPAoI vs.\ duty cycle
-match the closed forms; the peak grows linearly and the mean
-quadratically in $(1-\delta)$ (provisioning divergence). Markers are
+\caption{{Result~1 (E1/E2): simulated mean AoI and OPAoI versus duty cycle
+match the closed forms. Markers are
 Monte Carlo means with 95\% confidence intervals (smaller than
 markers).}}
 \label{{fig:r1}}
@@ -87,8 +86,7 @@ def fig_e4():
 \end{{tikzpicture}}
 \caption{{Result~2 (E4): the two-copy gain. Simulated
 $\mathbb{{E}}[R_{{\min}}]/\mathbb{{E}}[R]$ matches the two-copy
-ratio $\tfrac{{2}}{{3}}(1-\delta)$; replication saves most at sparse
-contacts ($\delta\to0$).}}
+ratio $\tfrac{{2}}{{3}}(1-\delta)$.}}
 \label{{fig:r2gain}}
 \end{{figure}}
 """
@@ -117,9 +115,7 @@ def fig_e7():
 {body}
 \end{{axis}}
 \end{{tikzpicture}}
-\caption{{Result~3 (E7): the integrated energy+replication+AoI objective
-is unimodal in $k$ with minimum at one of the two integers bracketing
-$\eta$; pushing
+\caption{{Result~3 (E7): simulated mean $\PAoIper$ versus $k$; pushing
 $k$ past the energy budget starves future contacts and raises the peak.}}
 \label{{fig:r3unimodal}}
 \end{{figure}}
@@ -132,7 +128,7 @@ def fig_e8():
 \begin{{figure}}[t]\centering
 \begin{{tikzpicture}}
 \begin{{axis}}[paperfig,width=\columnwidth,height=0.6\columnwidth,
-  xlabel={{energy-adequacy ratio $\eta=\lambda_e P/e$}},ylabel={{optimal degree $k^\ast$}},
+  xlabel={{energy adequacy $\eta=\lambda_e P/e$}},ylabel={{optimal degree $k^\ast$}},
   legend pos=south east,grid=both,legend cell align=left,ymin=0]
 \addplot[cB,no marks,thick,dashed,const plot] coordinates {{{coords(rows,'eta','k_star_cf')}}};
 \addlegendentry{{$\min(K_{{\max}},\lfloor\eta\rfloor)$}}
@@ -140,9 +136,10 @@ def fig_e8():
 \addlegendentry{{sim}}
 \end{{axis}}
 \end{{tikzpicture}}
-\caption{{Result~3 (E8): $k^\ast(\eta)$ is non-decreasing in the
-harvest-to-contact ratio and saturates at $K_{{\max}}{{=}}8$ once energy
-ceases to bind.}}
+\caption{{Result~3 (E8): the simulated best fixed degree follows the
+reference $\min(K_{{\max}},\lfloor\eta\rfloor)$: it is non-decreasing in
+the energy adequacy $\eta$ and saturates at $K_{{\max}}{{=}}8$ once
+energy ceases to bind.}}
 \label{{fig:r3kstar}}
 \end{{figure}}
 """
@@ -170,8 +167,8 @@ def fig_e11():
 {body}
 \end{{axis}}
 \end{{tikzpicture}}
-\caption{{Hardening (E11): finite battery lowers $p_e$ (overflow loss),
-pressing the optimal degree downward as $B$ shrinks---a quantified
+\caption{{Hardening (E11): a finite battery lowers $p_e$ (overflow loss)
+and presses the optimal degree downward as $B$ shrinks: a quantified
 downward pressure, not a hard $\lfloor\eta\rfloor$ ceiling.}}
 \label{{fig:r3finiteB}}
 \end{{figure}}
@@ -194,14 +191,10 @@ def fig_e12():
 \draw[gray,dashed] (axis cs:1.106,\pgfkeysvalueof{{/pgfplots/ymin}}) -- (axis cs:1.106,\pgfkeysvalueof{{/pgfplots/ymax}});
 \end{{axis}}
 \end{{tikzpicture}}
-\caption{{The AoI/OPAoI inversion (E12). Mean OPAoI ($=T_s+
-\mathbb{{E}}[V]$) is flat in the gap variability, while mean AoI grows
-with it; they cross at the exact threshold
-$\mathrm{{CV}}^2(V)=1+2\mathbb{{E}}[U]/\mathbb{{E}}[V]$ (dashed:
-$\mathrm{{CV}}\approx1.11$ for the plotted $\mathbb{{E}}[U]/\mathbb{{E}}[V]=1/9$),
-so for high-variance
-terrestrial contacts the outage peak sits {{\itshape below}}
-average AoI.}}
+\caption{{The AoI/OPAoI inversion (E12): mean OPAoI and mean AoI versus
+the gap variability; they cross at the threshold \eqref{{eq:invcond}}
+(dashed: $\mathrm{{CV}}\approx1.11$ for the plotted
+$\mathbb{{E}}[U]/\mathbb{{E}}[V]=1/9$).}}
 \label{{fig:inversion}}
 \end{{figure}}
 """
@@ -272,13 +265,9 @@ def fig_r3_atomic():
 \end{{axis}}
 \end{{tikzpicture}}
 \caption{{Tier-2 atomic threshold test (dtnsim CGR, fault-free
-three-relay staggered diamond; update-atomic admission launches $k$
-copies iff the battery holds $k$ units and otherwise skips the whole
-update; five seeds). Over-replication is penalized as \eqref{{eq:obj}}
-predicts: at $\eta{{=}}1$, $k{{=}}3$ admits $35\%$ of updates and its
-peak age is $2.7\times$ single-copy's. At $\eta\ge3$ the degrees tie,
-because on a fault-free plan CGR's single copy already rides the
-earliest route (Remark~\ref{{rem:uncertainty}}).}}
+three-relay staggered diamond, update-atomic admission; five seeds).
+Over-replication is penalized as \eqref{{eq:obj}} predicts, and at
+$\eta{{=}}3$ all three degrees tie (Remark~\ref{{rem:uncertainty}}).}}
 \label{{fig:r3atomic}}
 \end{{figure}}
 """
@@ -315,28 +304,33 @@ prediction uncertainty, not a smaller copy budget.}}
 
 
 def fig_hetero():
-    rows = load_tier2("hetero_battery.csv")
-    P = 5736.0
-    c = " ".join(f"({float(r['B'])},{float(r['paoi'])/P:.3f})" for r in rows)
+    rows = load_tier2("hetero_battery_seeds.csv")
+    fin = [r for r in rows if r["B"] != "inf"]
+    inf = next(r for r in rows if r["B"] == "inf")
+    c = " ".join(f"({float(r['B'])},{float(r['opaoi_P_mean']):.3f}) +- "
+                 f"(0,{float(r['opaoi_P_ci95']):.3f})" for r in fin)
+    base = float(inf["opaoi_P_mean"])
+    n = int(inf["n_seeds"])
+    words = {10: "ten", 12: "twelve", 20: "twenty"}.get(n, str(n))
     return rf"""
 \begin{{figure}}[t]\centering
 \begin{{tikzpicture}}
 \begin{{axis}}[paperfig,width=\columnwidth,height=0.6\columnwidth,
   xlabel={{relay battery capacity $B$ (copies)}},
   ylabel={{end-to-end mean OPAoI (periods $P$)}},grid=both,
-  xmode=log,log basis x=2,legend pos=north east,legend cell align=left]
+  xmode=log,log basis x=2,legend pos=north east,legend cell align=left,
+  error bars/y dir=both,error bars/y explicit]
 \addplot[cA,thick,mark=*,mark size=1.5pt] coordinates {{{c}}};
-\addlegendentry{{heterogeneous chain}}
-\addplot[cC,thick,dashed,no marks] coordinates {{(4,1.802) (64,1.802)}};
+\addlegendentry{{heterogeneous chain ({words} seeds)}}
+\addplot[cC,thick,dashed,no marks] coordinates {{(4,{base:.3f}) (64,{base:.3f})}};
 \addlegendentry{{energy-unconstrained}}
 \end{{axis}}
 \end{{tikzpicture}}
-\caption{{Energy coupling in the full heterogeneous chain (sensor $\to$ UAV
-mule $\to$ LEO $\to$ gateway, dtnsim CGR, reference seed). A finite
-battery at the UAV and LEO relays must cover the per-contact forwarding
-burst; below that size end-to-end mean OPAoI degrades by about
-$11\times$ and delivery falls from $96\%$ to $31\%$. With a sufficient
-battery the chain matches its energy-unconstrained level.}}
+\caption{{Relay-battery sweep on the heterogeneous chain (scenario S3,
+dtnsim CGR). Markers are means over {words}
+seeds, each with its own realized contact plan; bars are 95\% CIs.
+One chain, one harvest rate, and one cadence: an illustration of the
+coupling, not a sizing rule.}}
 \label{{fig:hetero}}
 \end{{figure}}
 """
@@ -401,9 +395,8 @@ def fig_ccdf():
 \end{{tikzpicture}}
 \caption{{$\PAoIper$ tail (deadline-violation probability) at
 energy-abundant $\eta{{=}}6$ (twenty seeds; across-seed confidence intervals
-below $10^{{-3}}$, invisible at this scale). Replication pulls the tail in
-polynomially, with exponent $k$; the simulated points match the closed
-form \eqref{{eq:tailcf}} pointwise (Section~\ref{{sec:policy}}).}}
+below $10^{{-3}}$, invisible at this scale): simulated points against the
+closed form \eqref{{eq:tailcf}}.}}
 \label{{fig:ccdf}}
 \end{{figure}}
 """
@@ -455,30 +448,85 @@ def fig_cgr_family():
 \begin{{figure}}[t]\centering
 \begin{{tikzpicture}}
 \begin{{semilogyaxis}}[paperfig,width=\columnwidth,height=0.64\columnwidth,
-  xlabel={{energy-adequacy ratio $\eta$}},ylabel={{mean $\PAoIper$ (normalized)}},
+  xlabel={{energy adequacy $\eta$}},ylabel={{mean $\PAoIper$ (normalized)}},
   legend pos=north east,grid=both,legend cell align=left,
   ymin=1.05,ymax=9.5,ytick={{1,1.5,2,3,5,8}},
   yticklabels={{$1$,$1.5$,$2$,$3$,$5$,$8$}},
   error bars/y dir=both,error bars/y explicit]
 \addplot[cC,thick,densely dotted,mark=triangle*,mark size=1.5pt] coordinates {{{c('ecgr_res0')}}};
-\addlegendentry{{E-CGR (energy-validated single copy)}}
+\addlegendentry{{E-CGR-style rule (energy-validated single copy)}}
 \addplot[cD,thick,dashdotted,mark=diamond*,mark size=1.6pt] coordinates {{{c('rucop')}}};
-\addlegendentry{{RUCoP (delivery-max, $k{{=}}K_{{\max}}$)}}
+\addlegendentry{{RUCoP-style rule (delivery-max, $k{{=}}K_{{\max}}$)}}
 \addplot[cE,thick,dashed,mark=square*,mark size=1.5pt] coordinates {{{c('rucop_cap')}}};
-\addlegendentry{{RUCoP route set $+$ degree cap $k^\ast(\eta)$}}
+\addlegendentry{{RUCoP-style route set $+$ degree cap $k_{{\mathrm{{pol}}}}(\eta)$}}
 \addplot[cA,very thick,mark=*,mark size=1.7pt] coordinates {{{c('ours')}}};
-\addlegendentry{{$k^\ast(\eta)$ on CGR-order routes (ours)}}
+\addlegendentry{{degree rule $k_{{\mathrm{{pol}}}}(\eta)$ on CGR-order routes}}
 \addplot[cB,very thick,mark=o,mark size=1.9pt] coordinates {{{c('ours_joint')}}};
-\addlegendentry{{$k^\ast(\eta)$ $+$ phase-aware placement (ours)}}
+\addlegendentry{{degree rule $+$ phase-aware placement}}
 \end{{semilogyaxis}}
 \end{{tikzpicture}}
-\caption{{CGR-family comparison under one budget ($K_{{\max}}{{=}}4$
-candidate routes with heterogeneous success
-$q_i\in\{{0.90,0.75,0.60,0.45\}}$, ensemble phases, $B{{=}}12$, ten
-seeds, 95\% CIs; logarithmic axis). On this single-hop instance E-CGR
-reduces to a reserve-gated single copy on the earliest route and RUCoP
-to the most reliable routes (Section~\ref{{sec:sim}}).}}
+\caption{{Degree and placement rules on one synthetic single-hop
+instance ($K_{{\max}}{{=}}4$ candidate routes with heterogeneous success
+\mbox{{$q_i\in\{{0.90,0.75,0.60,0.45\}}$}}, ensemble phases, one source battery
+$B{{=}}12$; model-exact simulation, ten seeds, 95\% CIs; logarithmic
+axis). The E-CGR-style and RUCoP-style curves are reimplemented decision
+rules, not the multi-hop protocols (Section~\ref{{sec:sim}}). The figure describes
+this configuration only.}}
 \label{{fig:cgrfamily}}
+\end{{figure}}
+"""
+
+
+def fig_e21():
+    """E21: fixed degree (eta known), estimator-driven rule, two-level rule,
+    and the degree-mixing bound, stationary i.i.d. harvest."""
+    import math
+    rows = [r for r in load("e21_estimator.csv")
+            if r["scenario"] == "A" and float(r["gamma"]) == 0.05
+            and float(r["band"]) == 0.1 and float(r["param"]) >= 1.0]
+    d, kmax, ts = 0.1, 6, 0.005
+
+    def g(k):
+        return (1 - d) ** (k + 1) / (k + 1)
+
+    def bound(eta):
+        x = min(eta, float(kmax))
+        lo = int(math.floor(x))
+        f = x - lo
+        gh = g(lo) if f == 0 else (1 - f) * g(lo) + f * g(lo + 1)
+        return 1.0 + gh + ts
+    bnd = " ".join(f"({e:.2f},{bound(e):.4f})" for e in
+                   [1 + 0.05 * i for i in range(0, 141)])
+    fixed = " ".join(f"({float(r['param'])},{float(r['paoi_known']):.4f})" for r in rows)
+    est = " ".join(f"({float(r['param'])},{float(r['paoi_est']):.4f}) +- "
+                   f"(0,{float(r['paoi_est_ci95']):.4f})" for r in rows)
+    two = " ".join(f"({float(r['param'])},{float(r['paoi_two_level']):.4f})" for r in rows)
+    n = rows[0]["n_seeds"]
+    nw = {"8": "eight", "10": "ten", "12": "twelve", "20": "twenty"}.get(str(n), str(n))
+    return rf"""
+\begin{{figure}}[t]\centering
+\begin{{tikzpicture}}
+\begin{{axis}}[paperfig,width=\columnwidth,height=0.66\columnwidth,
+  xlabel={{energy adequacy $\eta$}},ylabel={{mean $\PAoIper$ (normalized)}},
+  legend pos=north east,grid=both,legend cell align=left,
+  xmin=0.8,xmax=8.2,ymin=1.05,ymax=1.46,
+  error bars/y dir=both,error bars/y explicit]
+\addplot[cC,thick,densely dotted,mark=triangle*,mark size=1.5pt] coordinates {{{fixed}}};
+\addlegendentry{{best fixed degree, $\eta$ known}}
+\addplot[cA,very thick,mark=*,mark size=1.6pt] coordinates {{{est}}};
+\addlegendentry{{estimator-driven rule ($\gamma{{=}}0.05$)}}
+\addplot[cE,thick,dashed,mark=square*,mark size=1.4pt] coordinates {{{two}}};
+\addlegendentry{{two-level rule, $\eta$ known}}
+\addplot[black,semithick,no marks] coordinates {{{bnd}}};
+\addlegendentry{{lower bound of Proposition~2}}
+\end{{axis}}
+\end{{tikzpicture}}
+\caption{{The degree rule with the energy-adequacy estimator in the loop
+(E21; model-exact, stationary Poisson harvest, $\delta{{=}}0.1$,
+$K_{{\max}}{{=}}6$, $B{{=}}64$, {nw} seeds; the sweep includes the rule's
+decision boundaries; 95\% CIs are smaller than the markers). The lower
+bound is \eqref{{eq:mixbound}}.}}
+\label{{fig:e21}}
 \end{{figure}}
 """
 
@@ -492,23 +540,24 @@ def fig_policy():
 \begin{{figure}}[t]\centering
 \begin{{tikzpicture}}
 \begin{{axis}}[paperfig,width=\columnwidth,height=0.62\columnwidth,
-  xlabel={{energy-adequacy ratio $\eta$}},ylabel={{mean $\PAoIper$ (normalized)}},
+  xlabel={{energy adequacy $\eta$}},ylabel={{mean $\PAoIper$ (normalized)}},
   legend pos=north east,grid=both,legend cell align=left,ymax=4.2]
 \addplot[cC,semithick,densely dotted,mark=triangle*,mark size=1.5pt] coordinates {{{c('paoi_k1')}}};
 \addlegendentry{{fixed $k{{=}}1$}}
 \addplot[cE,semithick,dashdotted,mark=square*,mark size=1.5pt] coordinates {{{c('paoi_k2')}}};
 \addlegendentry{{fixed $k{{=}}2$}}
+\addplot[cB,semithick,dashed,mark=pentagon*,mark size=1.6pt] coordinates {{{c('paoi_k3')}}};
+\addlegendentry{{fixed $k{{=}}3$}}
 \addplot[cD,semithick,densely dashed,mark=diamond*,mark size=1.6pt] coordinates {{{c('paoi_k4')}}};
 \addlegendentry{{fixed $k{{=}}4$}}
 \addplot[cA,very thick,mark=*,mark size=1.8pt] coordinates {{{pol}}};
-\addlegendentry{{AoI-Energy policy}}
+\addlegendentry{{two-candidate rule}}
 \end{{axis}}
 \end{{tikzpicture}}
 \caption{{Mean $\PAoIper$ of each fixed replication degree and of the
 two-candidate rule \eqref{{eq:policy}} versus the energy adequacy $\eta$
-($B{{=}}64$, $K_{{\max}}{{=}}4$; eight seeds, shared across $k$). The rule
-matched the per-$\eta$ exhaustive optimum at all $11$ energy levels and
-is the lower envelope of the fixed-degree curves.}}
+($B{{=}}64$, $K_{{\max}}{{=}}4$; eight seeds, shared across $k$). The
+rule's curve is the lower envelope of the four fixed-degree curves.}}
 \label{{fig:policy}}
 \end{{figure}}
 """
@@ -544,7 +593,7 @@ def main():
     # traceability-table row + E11 numbers in Sec. VIII prose.
     blocks = [fig_e2(), fig_e4(), fig_e7(), fig_e8(), fig_e12(),
               fig_policy(), fig_ccdf(), fig_r3_atomic(),
-              fig_e15(), fig_cgr_family(), fig_hetero()]
+              fig_e15(), fig_cgr_family(), fig_hetero(), fig_e21()]
     with open(OUT, "w") as f:
         f.write(header)
     os.makedirs(FIGDIR, exist_ok=True)
@@ -553,7 +602,7 @@ def main():
         with open(os.path.join(FIGDIR, name + ".tex"), "w") as f:
             f.write("% AUTO-GENERATED by figs/make_figures.py -- do not edit.\n"
                     + block.lstrip("\n"))
-    print(f"wrote {OUT} and {len(blocks)} figures in {FIGDIR}")
+    print(f"wrote {os.path.relpath(OUT, ROOT)} and {len(blocks)} figures in {os.path.relpath(FIGDIR, ROOT)}")
 
 
 if __name__ == "__main__":

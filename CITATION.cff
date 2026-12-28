@@ -11,8 +11,8 @@ authors:
   - family-names: Zhang
     given-names: Xiaoqian
     affiliation: "University of Nebraska at Omaha"
-version: 1.1.0
-date-released: "2026-11-25"
+version: 1.2.0
+date-released: "2026-12-28"
 repository-code: "https://github.com/UNO-Networks-Lab/paoi-scheduled-dtn"
 url: "https://uno-networks-lab.github.io/paoi-scheduled-dtn/"
 license: MIT

@@ -159,7 +159,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
     print(f"\noptimum in (or tied with) the two-candidate set at every (rho, eta): {ok_all}")
-    print(f"-> wrote {os.path.join(RESULTS, 'e19_bursty_faults.csv')}")
+    print("-> wrote results/e19_bursty_faults.csv")
     print("PASS" if ok_all else "CHECK")
 
 

@@ -12,13 +12,9 @@
 \draw[gray,dashed] (axis cs:1.106,\pgfkeysvalueof{/pgfplots/ymin}) -- (axis cs:1.106,\pgfkeysvalueof{/pgfplots/ymax});
 \end{axis}
 \end{tikzpicture}
-\caption{The AoI/OPAoI inversion (E12). Mean OPAoI ($=T_s+
-\mathbb{E}[V]$) is flat in the gap variability, while mean AoI grows
-with it; they cross at the exact threshold
-$\mathrm{CV}^2(V)=1+2\mathbb{E}[U]/\mathbb{E}[V]$ (dashed:
-$\mathrm{CV}\approx1.11$ for the plotted $\mathbb{E}[U]/\mathbb{E}[V]=1/9$),
-so for high-variance
-terrestrial contacts the outage peak sits {\itshape below}
-average AoI.}
+\caption{The AoI/OPAoI inversion (E12): mean OPAoI and mean AoI versus
+the gap variability; they cross at the threshold \eqref{eq:invcond}
+(dashed: $\mathrm{CV}\approx1.11$ for the plotted
+$\mathbb{E}[U]/\mathbb{E}[V]=1/9$).}
 \label{fig:inversion}
 \end{figure}

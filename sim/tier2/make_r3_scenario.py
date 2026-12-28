@@ -85,7 +85,7 @@ dtnsim.node[1].app.destinationEid = "{', '.join(['4']*n)}"
 dtnsim.node[1].app.size = "{', '.join([str(SIZE)]*n)}"
 """)
     print(f"horizon={HORIZON}s, {n} updates; eta = harvestRate*{GEN}/e")
-    print(f"wrote {cp}\nwrote {ini}")
+    print(f"wrote {os.path.relpath(cp, os.path.dirname(HERE))}\nwrote {os.path.relpath(ini, os.path.dirname(HERE))}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+run_capture: start_epoch=1783303657 n_periods=120
+bpsink pid 837141
+Stopping bpadmin.
+Stopping ionadmin.
+Stopping bpadmin.
+Stopping ionadmin.
+ion-r1 nodes stopped.
+run_capture: done, results in results.txt

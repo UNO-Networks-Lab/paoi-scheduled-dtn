@@ -151,7 +151,7 @@ def main():
     with open(os.path.join(RESULTS, "e20_order.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
-    print(f"-> wrote {os.path.join(RESULTS, 'e20_order.csv')}")
+    print("-> wrote results/e20_order.csv")
 
 
 if __name__ == "__main__":

@@ -44,7 +44,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
     nseed = len(by[(rows[0]["eta"], "k1")]["paoi"])
-    print(f"wrote {out} ({len(rows)} eta points, n={nseed} seeds each)")
+    print(f"wrote {os.path.relpath(out, os.path.dirname(HERE))} ({len(rows)} eta points, n={nseed} seeds each)")
     for r in rows:
         print(f"  eta={r['eta']}  k1_paoi={r['k1_paoi']}+/-{r['k1_paoi_ci']}  "
               f"k2_paoi={r['k2_paoi']}+/-{r['k2_paoi_ci']}  "

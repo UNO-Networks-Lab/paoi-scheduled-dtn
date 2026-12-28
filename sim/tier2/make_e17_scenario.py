@@ -75,7 +75,7 @@ def write_plan(name, relays_offsets, rate):
     path = os.path.join(HERE, "contactPlan", name)
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"wrote {path}  ({len(lines) - 1} contact lines, rate={rate} B/s)")
+    print(f"wrote {os.path.relpath(path, os.path.dirname(HERE))}  ({len(lines) - 1} contact lines, rate={rate} B/s)")
 
 
 def gpp_tag(gpp):

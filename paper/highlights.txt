@@ -1,7 +1,5 @@
-HIGHLIGHTS (Digital Communications and Networks; max 85 characters per bullet)
-
 - Residual-wait and peak-age laws for scheduled DTN contact plans
-- Replication pays only under route uncertainty; oracle single-copy ties otherwise
-- With a large battery, the best copy count brackets energy harvested per period
-- Two-candidate degree rule atop unmodified Contact Graph Routing
-- Validated by Monte Carlo; corroborated in a BP/CGR simulator, ephemeris, and ION
+- In the model, replication pays only under route uncertainty; else one copy ties
+- Large battery: best fixed copy count is the harvest per period, rounded down or up
+- Varying the copy count gains at most about 9% without route failures (proved)
+- Model-exact checks; partial corroboration in a BP/CGR simulator, ephemeris, ION

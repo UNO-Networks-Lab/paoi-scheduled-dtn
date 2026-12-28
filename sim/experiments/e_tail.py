@@ -123,7 +123,7 @@ def main():
             parts = [f"{k}: {row[f'ratio_k{k1}_over_k{k}']}±{row[f'ratio_k{k1}_over_k{k}_ci']}"
                      for k in args.ks[1:]]
             print(f"  deadline {row['deadline']:.2f}P  " + "   ".join(parts))
-    print(f"-> wrote {os.path.join(RESULTS, 'paoi_ccdf.csv')} and paoi_tail_quantiles.csv")
+    print("-> wrote results/paoi_ccdf.csv and paoi_tail_quantiles.csv")
 
 
 if __name__ == "__main__":

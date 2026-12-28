@@ -159,7 +159,7 @@ def main():
         w.writeheader(); w.writerows(rows)
     print(f"\nexact optimum never above ceil(eta) on the grid: {ok_ceil}")
     print(f"chain reproduces every simulated E11 optimum: {ok_e11}")
-    print(f"-> wrote {os.path.join(RESULTS, 'finiteB_chain.csv')}")
+    print("-> wrote results/finiteB_chain.csv")
     print("PASS" if ok_ceil and ok_e11 else "CHECK")
 
 

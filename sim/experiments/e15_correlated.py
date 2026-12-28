@@ -140,7 +140,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
     print(f"\nk* = 3 up to dwell 10: {ok_k};  work conservation holds: {ok_wc}")
-    print(f"-> wrote {os.path.join(RESULTS, 'e15_correlated.csv')}")
+    print("-> wrote results/e15_correlated.csv")
     print("PASS" if ok_k and ok_wc else "CHECK")
 
 

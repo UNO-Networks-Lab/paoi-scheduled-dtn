@@ -107,7 +107,7 @@ def _write_csv(path, rows):
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print(f"  -> wrote {path}")
+    print(f"  -> wrote {os.path.relpath(path, os.path.dirname(RESULTS))}")
 
 
 if __name__ == "__main__":

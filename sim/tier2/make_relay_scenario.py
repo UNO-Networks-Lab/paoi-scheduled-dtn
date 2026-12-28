@@ -101,7 +101,7 @@ dtnsim.node[1].app.size = "{', '.join([str(SIZE)]*n)}"
         import math
         print(f"  locked: R2~=P/2 const -> E[Y]={er1 + off2:.1f}, "
               f"Var(Y)~=Var(R1)={v1:.0f} -> sd(Y)={math.sqrt(v1):.1f}")
-    print(f"  wrote {cp}\n  wrote {ini}  ({n} updates)")
+    print(f"  wrote {os.path.relpath(cp, os.path.dirname(HERE))}\n  wrote {os.path.relpath(ini, os.path.dirname(HERE))}  ({n} updates)")
 
 
 if __name__ == "__main__":

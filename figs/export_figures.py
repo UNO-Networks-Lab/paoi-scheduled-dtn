@@ -39,7 +39,7 @@ PREAMBLE = r"""\usepackage{amsmath}% must precede txfonts (\iint clash)
 \newcommand{\PAoIper}{\mathrm{PAoI}^{\mathrm{per}}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prob}{\mathbb{P}}
-\newcommand{\ind}{\mathbb{1}}
+\newcommand{\ind}{\mathbf{1}}
 \newcommand{\Rmin}{R_{\min}}
 \newcommand{\Ymin}{Y_{\min}}
 \newcommand{\peff}{p_e}

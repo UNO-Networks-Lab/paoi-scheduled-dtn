@@ -4,18 +4,18 @@
 \begin{axis}[paperfig,width=\columnwidth,height=0.6\columnwidth,
   xlabel={relay battery capacity $B$ (copies)},
   ylabel={end-to-end mean OPAoI (periods $P$)},grid=both,
-  xmode=log,log basis x=2,legend pos=north east,legend cell align=left]
-\addplot[cA,thick,mark=*,mark size=1.5pt] coordinates {(4.0,19.361) (8.0,14.100) (16.0,2.487) (32.0,1.844) (64.0,1.802)};
-\addlegendentry{heterogeneous chain}
-\addplot[cC,thick,dashed,no marks] coordinates {(4,1.802) (64,1.802)};
+  xmode=log,log basis x=2,legend pos=north east,legend cell align=left,
+  error bars/y dir=both,error bars/y explicit]
+\addplot[cA,thick,mark=*,mark size=1.5pt] coordinates {(4.0,19.442) +- (0,0.378) (8.0,14.242) +- (0,0.490) (16.0,2.728) +- (0,0.266) (32.0,1.886) +- (0,0.166) (64.0,1.756) +- (0,0.090)};
+\addlegendentry{heterogeneous chain (ten seeds)}
+\addplot[cC,thick,dashed,no marks] coordinates {(4,1.745) (64,1.745)};
 \addlegendentry{energy-unconstrained}
 \end{axis}
 \end{tikzpicture}
-\caption{Energy coupling in the full heterogeneous chain (sensor $\to$ UAV
-mule $\to$ LEO $\to$ gateway, dtnsim CGR, reference seed). A finite
-battery at the UAV and LEO relays must cover the per-contact forwarding
-burst; below that size end-to-end mean OPAoI degrades by about
-$11\times$ and delivery falls from $96\%$ to $31\%$. With a sufficient
-battery the chain matches its energy-unconstrained level.}
+\caption{Relay-battery sweep on the heterogeneous chain (scenario S3,
+dtnsim CGR). Markers are means over ten
+seeds, each with its own realized contact plan; bars are 95\% CIs.
+One chain, one harvest rate, and one cadence: an illustration of the
+coupling, not a sizing rule.}
 \label{fig:hetero}
 \end{figure}
